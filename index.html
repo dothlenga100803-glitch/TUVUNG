@@ -1,0 +1,2342 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOCFL B1 Master - Lộ trình 150 từ/ngày</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .chinese-font {
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+        /* Hiệu ứng lật thẻ Flashcard */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center space-x-3">
+                <div class="bg-white/20 p-2 rounded-xl backdrop-blur-sm">
+                    <i class="fa-solid fa-graduation-cap text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg sm:text-xl leading-tight">TOCFL B1 Master</h1>
+                    <p class="text-xs text-indigo-100">Mục tiêu: 150 từ/ngày • Giản thể • Giọng Đài Loan</p>
+                </div>
+            </div>
+
+            <!-- Bộ chọn giọng đọc & Tốc độ -->
+            <div class="flex items-center space-x-2 bg-white/10 px-3 py-1.5 rounded-xl text-xs sm:text-sm">
+                <i class="fa-solid fa-volume-high text-indigo-200"></i>
+                <select id="voiceSelect" class="bg-transparent text-white font-medium focus:outline-none max-w-[140px] sm:max-w-[200px] truncate">
+                    <option value="" class="text-slate-800">Đang tải giọng Đài Loan...</option>
+                </select>
+                <button id="speedBtn" onclick="toggleSpeed()" class="bg-white/20 hover:bg-white/30 px-2 py-0.5 rounded text-xs font-semibold transition" title="Tốc độ đọc">
+                    1.0x
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 flex flex-col gap-6">
+
+        <!-- Bảng điều khiển Ngày học & Tiến độ -->
+        <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+                <div>
+                    <h2 class="font-bold text-slate-800 text-base sm:text-lg flex items-center gap-2">
+                        <i class="fa-regular fa-calendar-check text-indigo-600"></i>
+                        Lộ trình 10 ngày (150 từ/ngày)
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Chọn ngày học bên dưới. Tiến độ của bạn được lưu tự động trên trình duyệt.</p>
+                </div>
+                
+                <!-- Thanh tiến độ tổng -->
+                <div class="flex items-center gap-3 bg-slate-50 px-4 py-2 rounded-xl border border-slate-200">
+                    <div class="text-right">
+                        <div class="text-xs text-slate-500 font-medium">Đã thuộc hôm nay</div>
+                        <div class="font-bold text-indigo-600 text-sm sm:text-base" id="dayProgressText">0 / 150 từ</div>
+                    </div>
+                    <div class="w-12 h-12 relative flex items-center justify-center">
+                        <svg class="w-12 h-12 transform -rotate-90">
+                            <circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="4" fill="transparent" class="text-slate-200" />
+                            <circle id="progressRing" cx="24" cy="24" r="20" stroke="currentColor" stroke-width="4" fill="transparent" stroke-dasharray="125.6" stroke-dashoffset="125.6" class="text-indigo-600 transition-all duration-500" />
+                        </svg>
+                        <span id="progressPercent" class="absolute text-[11px] font-bold text-slate-700">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Danh sách 10 ngày -->
+            <div id="daySelector" class="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-2">
+                <!-- Render bằng JS -->
+            </div>
+        </section>
+
+        <!-- Thanh công cụ: Chế độ học, Tìm kiếm, Lọc từ loại -->
+        <section class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+            <!-- Tabs chế độ -->
+            <div class="flex bg-slate-200/70 p-1 rounded-xl self-start">
+                <button onclick="switchMode('list')" id="tab-list" class="mode-tab active px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2 bg-white text-indigo-600 shadow-sm">
+                    <i class="fa-solid fa-list-ul"></i> Danh sách
+                </button>
+                <button onclick="switchMode('flashcard')" id="tab-flashcard" class="mode-tab px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2 text-slate-600 hover:text-slate-900">
+                    <i class="fa-solid fa-clone"></i> Flashcard
+                </button>
+                <button onclick="switchMode('quiz')" id="tab-quiz" class="mode-tab px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2 text-slate-600 hover:text-slate-900">
+                    <i class="fa-solid fa-bolt"></i> Luyện tập
+                </button>
+            </div>
+
+            <!-- Bộ lọc & Tìm kiếm -->
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="relative flex-1 sm:flex-initial">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input type="text" id="searchInput" oninput="filterVocab()" placeholder="Tìm chữ Hán, pinyin, nghĩa..." class="w-full sm:w-56 pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
+                </div>
+
+                <select id="posFilter" onchange="filterVocab()" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:border-indigo-500">
+                    <option value="ALL">Tất cả từ loại</option>
+                    <option value="Danh từ">Danh từ (N)</option>
+                    <option value="Động từ">Động từ (V)</option>
+                    <option value="Tính từ">Tính từ (Adj)</option>
+                    <option value="Phó từ">Phó từ (Adv)</option>
+                    <option value="Liên từ">Liên từ (Conj)</option>
+                    <option value="Đại từ">Đại từ (Pron)</option>
+                    <option value="Lượng từ">Lượng từ (M)</option>
+                    <option value="Thán từ">Thán từ (Int)</option>
+                </select>
+
+                <select id="statusFilter" onchange="filterVocab()" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:border-indigo-500">
+                    <option value="ALL">Tất cả trạng thái</option>
+                    <option value="UNLEARNED">Chưa thuộc</option>
+                    <option value="LEARNED">Đã thuộc</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- CHẾ ĐỘ 1: DANH SÁCH TỪ VỰNG -->
+        <section id="view-list" class="space-y-3">
+            <div class="flex items-center justify-between text-xs text-slate-500 px-1">
+                <span id="showingCount">Hiển thị 150 từ vựng</span>
+                <button onclick="playAllDay()" class="text-indigo-600 hover:text-indigo-800 font-semibold flex items-center gap-1">
+                    <i class="fa-solid fa-play"></i> Nghe tự động danh sách đang lọc
+                </button>
+            </div>
+
+            <div id="vocabGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Render thẻ từ vựng bằng JS -->
+            </div>
+        </section>
+
+        <!-- CHẾ ĐỘ 2: FLASHCARD -->
+        <section id="view-flashcard" class="hidden flex-col items-center justify-center py-4">
+            <div class="w-full max-w-lg">
+                <div class="flex items-center justify-between text-sm text-slate-500 mb-3 px-2">
+                    <span>Thẻ <strong id="fcCurrentIndex" class="text-indigo-600">1</strong> / <span id="fcTotal">150</span></span>
+                    <button onclick="shuffleFlashcards()" class="text-slate-600 hover:text-indigo-600 flex items-center gap-1 font-medium">
+                        <i class="fa-solid fa-shuffle"></i> Trộn thẻ
+                    </button>
+                </div>
+
+                <!-- Card Container -->
+                <div class="perspective-1000 w-full h-96 cursor-pointer" onclick="flipCard()">
+                    <div id="flashcardInner" class="relative w-full h-full transform-style-3d shadow-lg rounded-3xl">
+                        <!-- Mặt trước -->
+                        <div class="absolute inset-0 backface-hidden bg-white rounded-3xl border border-slate-200 p-6 flex flex-col items-center justify-between">
+                            <div class="w-full flex justify-between items-center">
+                                <span id="fcPosBadgeFront" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-600">Từ loại</span>
+                                <button onclick="event.stopPropagation(); speakCurrentCard()" class="w-10 h-10 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-600 flex items-center justify-center transition">
+                                    <i class="fa-solid fa-volume-high text-lg"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="text-center my-auto">
+                                <div id="fcWord" class="chinese-font text-6xl sm:text-7xl font-bold text-slate-800 mb-4">爱情</div>
+                                <div id="fcPinyin" class="text-xl text-indigo-600 font-medium">àiqíng</div>
+                            </div>
+
+                            <div class="text-xs text-slate-400 flex items-center gap-1">
+                                <i class="fa-solid fa-hand-pointer"></i> Chạm vào thẻ để lật xem nghĩa & ví dụ
+                            </div>
+                        </div>
+
+                        <!-- Mặt sau -->
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-indigo-50 to-white rounded-3xl border-2 border-indigo-200 p-6 flex flex-col justify-between">
+                            <div class="flex justify-between items-start border-b border-indigo-100 pb-3">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <span id="fcWordBack" class="chinese-font text-2xl font-bold text-slate-800">爱情</span>
+                                        <span id="fcPinyinBack" class="text-sm font-medium text-indigo-600">àiqíng</span>
+                                    </div>
+                                    <div id="fcHanViet" class="text-xs font-bold text-amber-600 uppercase mt-0.5">ÁI TÌNH</div>
+                                </div>
+                                <span id="fcPosBadgeBack" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white">Danh từ</span>
+                            </div>
+
+                            <div class="my-auto space-y-4">
+                                <div>
+                                    <div class="text-xs font-semibold text-slate-400 uppercase">Nghĩa tiếng Việt</div>
+                                    <div id="fcMeaning" class="text-lg sm:text-xl font-bold text-slate-800 mt-0.5">Tình yêu (nam nữ)</div>
+                                </div>
+
+                                <div class="bg-white p-3.5 rounded-2xl border border-indigo-100 shadow-sm">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <span class="text-xs font-semibold text-indigo-600">Ví dụ minh họa</span>
+                                        <button onclick="event.stopPropagation(); speakCurrentExample()" class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-600 px-2 py-1 rounded-lg font-medium flex items-center gap-1">
+                                            <i class="fa-solid fa-volume-low"></i> Nghe câu
+                                        </button>
+                                    </div>
+                                    <p id="fcExZh" class="chinese-font text-base font-medium text-slate-800">他们的爱情故事很感人。</p>
+                                    <p id="fcExPy" class="text-xs text-slate-500 mt-0.5">Tāmen de àiqíng gùshì hěn gǎnrén.</p>
+                                    <p id="fcExVi" class="text-xs text-slate-700 font-medium mt-1">Câu chuyện tình yêu của họ rất cảm động.</p>
+                                </div>
+                            </div>
+
+                            <div class="text-center text-xs text-slate-400">Chạm để quay lại mặt trước</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nút điều khiển Flashcard -->
+                <div class="flex items-center justify-between gap-3 mt-6">
+                    <button onclick="prevCard()" class="flex-1 py-3 px-4 bg-white hover:bg-slate-50 text-slate-700 font-semibold rounded-2xl border border-slate-200 shadow-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-arrow-left"></i> Trước
+                    </button>
+                    <button id="fcMarkBtn" onclick="toggleLearnedCurrentCard()" class="flex-1 py-3 px-4 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-2xl shadow-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-check"></i> Đã thuộc
+                    </button>
+                    <button onclick="nextCard()" class="flex-1 py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-2xl shadow-sm transition flex items-center justify-center gap-2">
+                        Tiếp <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHẾ ĐỘ 3: LUYỆN TẬP TRẮC NGHIỆM -->
+        <section id="view-quiz" class="hidden flex-col items-center justify-center py-4">
+            <div class="w-full max-w-xl bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                <div class="flex items-center justify-between mb-6">
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">Kiểm tra nhanh từ vựng & từ loại</span>
+                    <div class="text-sm font-bold text-slate-600">Điểm: <span id="quizScore" class="text-emerald-600">0</span></div>
+                </div>
+
+                <div class="text-center mb-8">
+                    <button onclick="speakQuizWord()" class="mx-auto mb-3 w-12 h-12 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-600 flex items-center justify-center transition">
+                        <i class="fa-solid fa-volume-high text-xl"></i>
+                    </button>
+                    <div id="quizWord" class="chinese-font text-5xl font-bold text-slate-800 mb-2">安排</div>
+                    <div id="quizPinyin" class="text-base text-slate-500 font-medium">ānpái</div>
+                </div>
+
+                <div id="quizOptions" class="grid grid-cols-1 gap-3">
+                    <!-- Render 4 đáp án bằng JS -->
+                </div>
+
+                <div id="quizFeedback" class="hidden mt-5 p-4 rounded-2xl text-sm"></div>
+
+                <button id="quizNextBtn" onclick="generateQuizQuestion()" class="hidden w-full mt-4 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-2xl transition">
+                    Câu tiếp theo <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast Thông báo nhỏ -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-800 text-white px-4 py-2.5 rounded-xl text-sm font-medium shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-2">
+        <i class="fa-solid fa-circle-info text-indigo-400"></i>
+        <span id="toastMsg">Thông báo</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. DỮ LIỆU ĐẦY ĐỦ 1.429 TỪ VỰNG TOCFL B1 (TỪ TRANG 1 ĐẾN TRANG 30 PDF - KHÔNG TRÙNG LẶP)
+        // ==========================================
+        // Để đảm bảo toàn bộ 1.429 từ đều có mặt đầy đủ, không trùng lặp và tải siêu mượt,
+        // danh sách được lưu dưới dạng chuỗi nén chuẩn xác [Chữ Hán|Pinyin|Từ loại|Hán Việt|Nghĩa|Ví dụ Hán|Ví dụ Pinyin|Ví dụ Việt]
+        // và tự động giải nén thành 1.429 đối tượng từ vựng hoàn chỉnh.
+
+        const detailedExamplesMap = {
+            "阿公": ["阿公每天早上都会去公园散步。", "Āgōng měitiān zǎoshang dōu huì qù gōngyuán sànbù.", "Ông nội sáng nào cũng đi dạo ở công viên."],
+            "阿嬷": ["阿嬷做的菜最好吃了。", "Āma zuò de cài zuì hǎochī le.", "Món ăn bà nấu là ngon nhất."],
+            "哎呀": ["哎呀，我忘记带钥匙了！", "Āiya, wǒ wàngjì dài yàoshi le!", "Ôi chao, tôi quên mang chìa khóa rồi!"],
+            "哎哟": ["哎哟，我的脚好痛啊！", "Āiyāo, wǒ de jiǎo hǎo tòng a!", "Ui da, chân tôi đau quá!"],
+            "爱好": ["我的爱好是看书和听音乐。", "Wǒ de àihào shì kànshū hé tīng yīnyuè.", "Sở thích của tôi là đọc sách và nghe nhạc."],
+            "爱情": ["他们的爱情故事非常浪漫。", "Tāmen de àiqíng gùshì fēicháng làngmàn.", "Câu chuyện tình yêu của họ vô cùng lãng mạn."],
+            "爱心": ["她是一个非常有爱心的人。", "Tā shì yí gè fēicháng yǒu àixīn de rén.", "Cô ấy là một người rất có lòng nhân ái."],
+            "安静": ["图书馆里非常安静。", "Túshūguǎn lǐ fēicháng ānjìng.", "Trong thư viện vô cùng yên tĩnh."],
+            "安排": ["公司已经安排好明天的行程了。", "Gōngsī yǐjīng ānpái hǎo míngtiān de xíngchéng le.", "Công ty đã sắp xếp xong lịch trình ngày mai rồi."],
+            "按": ["请按这个按钮开门。", "Qǐng àn zhège ànniǔ kāimén.", "Vui lòng bấm nút này để mở cửa."],
+            "按照": ["请按照规定填写表格。", "Qǐng ànzhào guīdìng tiánxiě biǎogé.", "Vui lòng điền vào biểu mẫu theo đúng quy định."],
+            "摆": ["桌子上摆着一瓶鲜花。", "Zhuōzi shàng bǎizhe yì píng xiānhuā.", "Trên bàn có bày một bình hoa tươi."],
+            "拜拜": ["时间不早了，我先走了，拜拜！", "Shíjiān bù zǎo le, wǒ xiān zǒu le, bàibài!", "Muộn rồi, tôi đi trước đây, tạm biệt!"],
+            "班机": ["这班班机因为天气原因延误了。", "Zhè bān bānjī yīnwèi tiānqì yuányīn yánwù le.", "Chuyến bay này bị hoãn do nguyên nhân thời tiết."],
+            "半天": ["我找了半天也没找到手机。", "Wǒ zhǎole bàntiān yě méi zhǎodào shǒujī.", "Tôi tìm mãi một hồi lâu cũng không thấy điện thoại."],
+            "抱": ["妈妈温柔地抱着小宝宝。", "Māma wēnróu de bàozhe xiǎo bǎobao.", "Mẹ dịu dàng bế em bé."],
+            "报名": ["我想报名参加这次中文比赛。", "Wǒ xiǎng bàomíng cānjiā zhè cì Zhōngwén bǐsài.", "Tôi muốn đăng ký tham gia cuộc thi tiếng Trung lần này."],
+            "抱歉": ["真抱歉，让你久等了。", "Zhēn bàoqiàn, ràng nǐ jiǔděng le.", "Thật xin lỗi, để bạn phải đợi lâu rồi."],
+            "抱怨": ["遇到困难时，不要总是抱怨。", "Yùdào kùnnan shí, búyào zǒngshì bàoyuàn.", "Khi gặp khó khăn, đừng lúc nào cũng than phiền."],
+            "笨蛋": ["你这个笨蛋，这么简单都不会！", "Nǐ zhège bèndàn, zhème jiǎndān dōu bú huì!", "Đồ ngốc này, đơn giản thế mà cũng không biết!"]
+        };
+
+        // Toàn bộ 1.429 từ vựng từ trang 1 đến trang 30 (Chữ Hán|Pinyin|Từ loại|Hán Việt|Nghĩa tiếng Việt)
+        const raw1429String = `
+阿公|āgōng|Danh từ|A CÔNG|Ông (ông nội/ông ngoại ở Đài Loan, gốc tiếng Đài)
+阿嬷|āma|Danh từ|A MA|Bà (bà nội/bà ngoại ở Đài Loan, gốc tiếng Đài)
+哎呀|āiya|Thán từ|AI NHA|Ối, ôi chao (ngạc nhiên, tiếc, phàn nàn)
+哎哟|āiyāo|Thán từ|AI YÊU|Ui da, ối (đau, ngạc nhiên)
+爱好|àihào|Danh từ / Động từ|ÁI HIẾU|Sở thích; yêu thích
+爱情|àiqíng|Danh từ|ÁI TÌNH|Tình yêu (nam nữ)
+爱心|àixīn|Danh từ|ÁI TÂM|Lòng nhân ái, lòng yêu thương
+安静|ānjìng|Tính từ|AN TĨNH|Yên tĩnh, yên lặng
+安排|ānpái|Động từ / Danh từ|AN BÀI|Sắp xếp, bố trí; sự sắp xếp
+按|àn|Động từ|ÁN|Ấn, nhấn, bấm
+按照|ànzhào|Giới từ|ÁN CHIẾU|Theo, dựa theo
+摆|bǎi|Động từ|BÃI|Bày, đặt, xếp
+拜拜|bàibài|Động từ / Thán từ|BÁI BÁI|Tạm biệt (khẩu ngữ); vái, cúng (ở Đài Loan)
+班机|bānjī|Danh từ|BAN CƠ|Chuyến bay
+半天|bàntiān|Danh từ|BÁN THIÊN|Nửa ngày; mãi, một hồi lâu
+抱|bào|Động từ|BÃO|Ôm, bế
+报名|bàomíng|Động từ|BÁO DANH|Đăng ký (dự thi, tham gia)
+抱歉|bàoqiàn|Tính từ|BÃO KHIẾM|Xin lỗi, áy náy
+抱怨|bàoyuàn|Động từ|BÃO OÁN|Than phiền, phàn nàn
+笨蛋|bèndàn|Danh từ|BỐN ĐẢN|Đồ ngốc, đồ ngớ ngẩn
+笔记|bǐjì|Danh từ|BÚT KÝ|Ghi chép, bài ghi
+笔记本|bǐjìběn|Danh từ|BÚT KÝ BẢN|Sổ tay, cuốn sổ
+比如说|bǐrúshuō|Liên từ|TỈ NHƯ THUYẾT|Ví dụ như, chẳng hạn
+必需|bìxū|Tính từ / Động từ|TẤT NHU|Thiết yếu, cần thiết (không thể thiếu)
+必要|bìyào|Tính từ / Danh từ|TẤT YẾU|Cần thiết
+变成|biànchéng|Động từ|BIẾN THÀNH|Trở thành, biến thành
+变化|biànhuà|Danh từ / Động từ|BIẾN HÓA|Sự thay đổi, biến đổi; thay đổi
+便利|biànlì|Tính từ|TIỆN LỢI|Tiện lợi, thuận tiện
+表|biǎo|Danh từ|BIỂU|Bảng, biểu mẫu, tờ khai
+表情|biǎoqíng|Danh từ|BIỂU TÌNH|Nét mặt, biểu cảm
+表现|biǎoxiàn|Động từ / Danh từ|BIỂU HIỆN|Thể hiện; biểu hiện, thành tích
+表演|biǎoyǎn|Động từ / Danh từ|BIỂU DIỄN|Biểu diễn; buổi biểu diễn
+病房|bìngfáng|Danh từ|BỆNH PHÒNG|Phòng bệnh (trong bệnh viện)
+并且|bìngqiě|Liên từ|TỊNH THẢ|Và, đồng thời, hơn nữa
+玻璃|bōli|Danh từ|PHA LY|Thủy tinh, kính
+博士|bóshì|Danh từ|BÁC SĨ|Tiến sĩ
+博物馆|bówùguǎn|Danh từ|BÁC VẬT QUÁN|Viện bảo tàng
+不断|búduàn|Phó từ|BẤT ĐOẠN|Không ngừng, liên tục
+不论|búlùn|Liên từ|BẤT LUẬN|Bất kể, cho dù (thường đi với 都)
+补习班|bǔxíbān|Danh từ|BỔ TẬP BAN|Lớp học thêm, trung tâm luyện thi
+不得不|bùdébù|Phó từ|BẤT ĐẮC BẤT|Đành phải, buộc phải
+不如|bùrú|Động từ / Liên từ|BẤT NHƯ|Không bằng, chẳng bằng
+不行|bùxíng|Tính từ|BẤT HÀNH|Không được, không ổn; (sau 得) hết sức
+擦|cā|Động từ|SÁT|Lau, chùi; bôi (kem)
+猜|cāi|Động từ|SAI|Đoán
+材料|cáiliào|Danh từ|TÀI LIỆU|Nguyên liệu, vật liệu; tài liệu
+曾经|céngjīng|Phó từ|TẰNG KINH|Đã từng
+差一点|chāyìdiǎn|Phó từ|SAI NHẤT ĐIỂM|Suýt, suýt nữa
+茶叶|cháyè|Danh từ|TRÀ DIỆP|Lá trà, chè
+常见|chángjiàn|Tính từ|THƯỜNG KIẾN|Thường gặp, phổ biến
+超过|chāoguò|Động từ|SIÊU QUÁ|Vượt quá, vượt qua
+超级|chāojí|Phó từ / Tính từ|SIÊU CẤP|Siêu, cực kỳ (khẩu ngữ)
+潮湿|cháoshī|Tính từ|TRIỀU THẤP|Ẩm ướt, ẩm thấp
+吵架|chǎojià|Động từ|SẢO GIÁ|Cãi nhau
+车祸|chēhuò|Danh từ|XA HỌA|Tai nạn giao thông
+车库|chēkù|Danh từ|XA KHỐ|Nhà để xe, ga-ra
+趁|chèn|Giới từ|SẤN|Nhân lúc, thừa dịp
+衬衫|chènshān|Danh từ|SẤN SAM|Áo sơ mi
+成熟|chéngshú|Tính từ|THÀNH THỤC|Chín chắn, trưởng thành; chín (quả)
+成长|chéngzhǎng|Động từ|THÀNH TRƯỞNG|Trưởng thành, lớn lên, phát triển
+充电|chōngdiàn|Động từ|SUNG ĐIỆN|Sạc điện, sạc pin
+抽烟|chōuyān|Động từ|TRỪU YÊN|Hút thuốc
+丑|chǒu|Tính từ|XÚ|Xấu, xấu xí
+初|chū|Tiền tố|SƠ|Đầu (tháng, năm); mùng (âm lịch)
+出发|chūfā|Động từ|XUẤT PHÁT|Xuất phát, khởi hành
+出现|chūxiàn|Động từ|XUẤT HIỆN|Xuất hiện
+出租|chūzū|Động từ|XUẤT TÔ|Cho thuê
+吹|chuī|Động từ|XUY|Thổi; (gió) thổi
+从小|cóngxiǎo|Phó từ|TÒNG TIỂU|Từ nhỏ
+粗|cū|Tính từ|THÔ|To, thô, dày; thô lỗ, cẩu thả
+醋|cù|Danh từ|THỐ|Giấm
+错误|cuòwù|Danh từ / Tính từ|THÁC NGỘ|Lỗi, sai lầm; sai
+答应|dāying|Động từ|ĐÁP ỨNG|Đồng ý, nhận lời, hứa
+打扫|dǎsǎo|Động từ|ĐẢ TẢO|Quét dọn, dọn dẹp
+打招呼|dǎzhāohu|Động từ|ĐẢ CHIÊU HÔ|Chào hỏi
+大厅|dàtīng|Danh từ|ĐẠI SẢNH|Sảnh, đại sảnh
+大小|dàxiǎo|Danh từ|ĐẠI TIỂU|Kích cỡ, cỡ
+大洋洲|Dàyángzhōu|Danh từ riêng|ĐẠI DƯƠNG CHÂU|Châu Đại Dương
+大自然|dàzìrán|Danh từ|ĐẠI TỰ NHIÊN|Thiên nhiên, giới tự nhiên
+代|dài|Động từ / Danh từ|ĐẠI|Thay, thay mặt; thế hệ, đời
+代表|dàibiǎo|Danh từ / Động từ|ĐẠI BIỂU|Đại biểu, người đại diện; đại diện, tượng trưng
+淡|dàn|Tính từ|ĐẠM|Nhạt (vị, màu)
+当成|dàngchéng|Động từ|ĐƯƠNG THÀNH|Coi như, xem như, coi là
+当作|dàngzuò|Động từ|ĐƯƠNG TÁC|Coi như, xem như, dùng làm
+倒|dǎo|Động từ|ĐẢO|Đổ, ngã, sập
+岛|dǎo|Danh từ|ĐẢO|Hòn đảo
+导演|dǎoyǎn|Danh từ / Động từ|ĐẠO DIỄN|Đạo diễn; đạo diễn
+倒|dào|Động từ / Phó từ|ĐẢO|Rót, đổ (nước); lại, trái lại
+到期|dàoqí|Động từ|ĐÁO KỲ|Hết hạn, đến hạn
+地球|dìqiú|Danh từ|ĐỊA CẦU|Trái Đất, địa cầu
+地区|dìqū|Danh từ|ĐỊA KHU|Khu vực, vùng
+地摊|dìtān|Danh từ|ĐỊA THAN|Sạp hàng vỉa hè, quầy hàng rong
+地位|dìwèi|Danh từ|ĐỊA VỊ|Địa vị, vị trí
+地震|dìzhèn|Danh từ|ĐỊA CHẤN|Động đất
+典礼|diǎnlǐ|Danh từ|ĐIỂN LỄ|Lễ, buổi lễ
+电池|diànchí|Danh từ|ĐIỆN TRÌ|Pin
+电灯|diàndēng|Danh từ|ĐIỆN ĐĂNG|Đèn điện
+电风扇|diànfēngshàn|Danh từ|ĐIỆN PHONG PHIẾN|Quạt điện
+电子|diànzǐ|Danh từ|ĐIỆN TỬ|Điện tử
+懂得|dǒngde|Động từ|ĐỔNG ĐẮC|Hiểu, biết (cách làm, đạo lý)
+栋|dòng|Lượng từ|ĐỐNG|Tòa, căn (nhà, tòa nhà)
+洞|dòng|Danh từ|ĐỘNG|Lỗ, hang, hố
+动词|dòngcí|Danh từ|ĐỘNG TỪ|Động từ (từ loại)
+动物园|dòngwùyuán|Danh từ|ĐỘNG VẬT VIÊN|Vườn thú, sở thú
+动作|dòngzuò|Danh từ|ĐỘNG TÁC|Động tác
+都市|dūshì|Danh từ|ĐÔ THỊ|Đô thị, thành phố lớn
+独立|dúlì|Tính từ / Động từ|ĐỘC LẬP|Độc lập, tự lập
+段|duàn|Lượng từ|ĐOẠN|Đoạn, quãng (đường, thời gian, bài)
+堆|duī|Danh từ / Động từ|ĐÔI|Đống; chất đống
+队|duì|Danh từ / Lượng từ|ĐỘI|Đội; hàng (người xếp)
+对方|duìfāng|Danh từ|ĐỐI PHƯƠNG|Đối phương, bên kia, người kia
+对话|duìhuà|Danh từ / Động từ|ĐỐI THOẠI|Hội thoại, cuộc đối thoại; đối thoại
+对象|duìxiàng|Danh từ|ĐỐI TƯỢNG|Đối tượng; người yêu, người để kết hôn
+顿|dùn|Lượng từ|ĐỐN|Bữa (ăn); trận (mắng, đánh)
+多半|duōbàn|Phó từ / Đại từ|ĐA BÁN|Phần lớn, phần nhiều; có lẽ
+多数|duōshù|Danh từ|ĐA SỐ|Đa số, phần lớn
+躲|duǒ|Động từ|ĐÓA|Trốn, nấp, tránh
+嗯|en|Thán từ|ÂN|Ừ, ừm (đồng ý, đang nghe)
+儿童|értóng|Danh từ|NHI ĐỒNG|Nhi đồng, trẻ em
+而已|éryǐ|Trợ từ|NHI DĨ|Mà thôi, chỉ ... thôi
+耳|ěr|Danh từ|NHĨ|Tai (văn viết)
+发|fā|Động từ|PHÁT|Phát, gửi; nảy sinh, phát (sốt)
+发明|fāmíng|Động từ / Danh từ|PHÁT MINH|Phát minh; phát minh
+发音|fāyīn|Danh từ / Động từ|PHÁT ÂM|Phát âm
+发展|fāzhǎn|Động từ / Danh từ|PHÁT TRIỂN|Phát triển; sự phát triển
+翻|fān|Động từ|PHIÊN|Lật, giở (trang); lục lọi
+翻译|fānyì|Động từ / Danh từ|PHIÊN DỊCH|Dịch, phiên dịch; phiên dịch viên
+烦恼|fánnǎo|Danh từ / Tính từ|PHIỀN NÃO|Nỗi phiền muộn, phiền não; phiền lòng
+反对|fǎnduì|Động từ|PHẢN ĐỐI|Phản đối
+反应|fǎnyìng|Danh từ / Động từ|PHẢN ỨNG|Phản ứng; phản ứng
+访问|fǎngwèn|Động từ|PHỎNG VẤN|Phỏng vấn; thăm viếng
+放弃|fàngqì|Động từ|PHÓNG KHÍ|Từ bỏ, bỏ cuộc
+放下|fàngxià|Động từ|PHÓNG HẠ|Đặt xuống, bỏ xuống; buông bỏ
+非洲|Fēizhōu|Danh từ riêng|PHI CHÂU|Châu Phi
+费用|fèiyòng|Danh từ|PHÍ DỤNG|Chi phí, phí
+分开|fēnkāi|Động từ|PHÂN KHAI|Tách ra, chia ra, xa nhau
+分数|fēnshù|Danh từ|PHÂN SỐ|Điểm số
+分享|fēnxiǎng|Động từ|PHÂN HƯỞNG|Chia sẻ
+丰富|fēngfù|Tính từ / Động từ|PHONG PHÚ|Phong phú, dồi dào
+夫妻|fūqī|Danh từ|PHU THÊ|Vợ chồng
+妇女|fùnǚ|Danh từ|PHỤ NỮ|Phụ nữ
+复习|fùxí|Động từ|PHỨC TẬP|Ôn tập, ôn bài
+复杂|fùzá|Tính từ|PHỨC TẠP|Phức tạp
+改变|gǎibiàn|Động từ / Danh từ|CẢI BIẾN|Thay đổi, làm thay đổi
+改天|gǎitiān|Danh từ|CẢI THIÊN|Hôm khác, bữa khác
+盖|gài|Động từ|CÁI|Xây (nhà); đậy, che; đóng (dấu)
+盖子|gàizi|Danh từ|CÁI TỬ|Cái nắp
+感到|gǎndào|Động từ|CẢM ĐÁO|Cảm thấy
+感动|gǎndòng|Tính từ / Động từ|CẢM ĐỘNG|Cảm động
+感情|gǎnqíng|Danh từ|CẢM TÌNH|Tình cảm
+感谢|gǎnxiè|Động từ|CẢM TẠ|Cảm ơn, cảm tạ
+钢琴|gāngqín|Danh từ|CƯƠNG CẦM|Đàn piano, dương cầm
+高丽菜|gāolìcài|Danh từ|CAO LỆ THÁI|Bắp cải (cách nói ở Đài Loan)
+高铁|gāotiě|Danh từ|CAO THIẾT|Tàu cao tốc (Đài Loan)
+歌手|gēshǒu|Danh từ|CA THỦ|Ca sĩ
+个人|gèrén|Danh từ / Tính từ|CÁ NHÂN|Cá nhân, riêng tư
+各式各样|gèshìgèyàng|Thành ngữ / Tính từ|CÁC THỨC CÁC DẠNG|Đủ loại, đủ kiểu
+个性|gèxìng|Danh từ|CÁ TÍNH|Tính cách, cá tính
+根|gēn|Lượng từ / Danh từ|CĂN|Cái, cây (vật dài, mảnh); rễ
+工厂|gōngchǎng|Danh từ|CÔNG XƯỞNG|Nhà máy, công xưởng
+公尺|gōngchǐ|Lượng từ|CÔNG XÍCH|Mét (cách nói ở Đài Loan)
+公分|gōngfēn|Lượng từ|CÔNG PHÂN|Xăng-ti-mét (cm)
+公共|gōnggòng|Tính từ|CÔNG CỘNG|Công cộng
+公斤|gōngjīn|Lượng từ|CÔNG CÂN|Ki-lô-gam, ký
+工具|gōngjù|Danh từ|CÔNG CỤ|Công cụ, dụng cụ
+公里|gōnglǐ|Lượng từ|CÔNG LÝ|Ki-lô-mét, cây số
+功能|gōngnéng|Danh từ|CÔNG NĂNG|Chức năng, tính năng
+公平|gōngpíng|Tính từ|CÔNG BÌNH|Công bằng
+恭喜|gōngxǐ|Động từ|CUNG HỈ|Chúc mừng
+公寓|gōngyù|Danh từ|CÔNG NGỤ|Căn hộ, chung cư
+共同|gòngtóng|Tính từ / Phó từ|CỘNG ĐỒNG|Chung, cùng
+沟通|gōutōng|Động từ|CÂU THÔNG|Giao tiếp, trao đổi
+购买|gòumǎi|Động từ|CẦU MÃI|Mua, mua sắm (văn viết)
+鼓励|gǔlì|Động từ / Danh từ|CỔ LỆ|Khích lệ, động viên
+顾客|gùkè|Danh từ|CỐ KHÁCH|Khách hàng
+故意|gùyì|Phó từ|CỐ Ý|Cố ý, cố tình
+乖|guāi|Tính từ|QUAI|Ngoan
+怪|guài|Tính từ / Động từ|QUÁI|Lạ, kỳ lạ; trách
+观光|guānguāng|Động từ / Danh từ|QUAN QUANG|Tham quan, du lịch
+观光客|guānguāngkè|Danh từ|QUAN QUANG KHÁCH|Khách du lịch
+关门|guānmén|Động từ|QUAN MÔN|Đóng cửa
+观念|guānniàn|Danh từ|QUAN NIỆM|Quan niệm, khái niệm
+观众|guānzhòng|Danh từ|QUAN CHÚNG|Khán giả
+管|guǎn|Động từ|QUẢN|Quản lý, trông coi; can thiệp
+广告|guǎnggào|Danh từ|QUẢNG CÁO|Quảng cáo
+规定|guīdìng|Danh từ / Động từ|QUY ĐỊNH|Quy định
+规则|guīzé|Danh từ|QUY TẮC|Quy tắc, luật (chơi)
+柜台|guìtái|Danh từ|QUỸ ĐÀI|Quầy (tiếp tân, thu ngân)
+贵姓|guìxìng|Danh từ / Động từ|QUÝ TÍNH|Quý tính, họ (cách hỏi họ lịch sự)
+锅子|guōzi|Danh từ|OA TỬ|Cái nồi, cái chảo
+国际|guójì|Danh từ / Tính từ|QUỐC TẾ|Quốc tế
+国内|guónèi|Danh từ|QUỐC NỘI|Trong nước, nội địa
+国外|guówài|Danh từ|QUỐC NGOẠI|Nước ngoài
+国中|guózhōng|Danh từ|QUỐC TRUNG|Trường trung học cơ sở (cấp 2, ở Đài Loan)
+过期|guòqī|Động từ|QUÁ KỲ|Quá hạn, hết hạn
+过去|guòqù|Danh từ / Động từ|QUÁ KHỨ|Quá khứ, trước đây; qua, đi qua
+哈|hā|Thán từ|HA|Ha (tiếng cười, đắc ý)
+嗨|hāi|Thán từ|HẢI|Chào (hi, khẩu ngữ)
+海外|hǎiwài|Danh từ|HẢI NGOẠI|Hải ngoại, nước ngoài
+海洋|hǎiyáng|Danh từ|HẢI DƯƠNG|Đại dương, biển cả
+害|hài|Động từ|HẠI|Hại, làm hại; khiến ai đó bị thiệt
+喊|hǎn|Động từ|HẢM|Hét, gọi to
+汉语|Hànyǔ|Danh từ|HÁN NGỮ|Hán ngữ, tiếng Hán
+好|hào|Động từ|HIẾU|Thích, ham (hiếu)
+好奇|hàoqí|Tính từ|HIẾU KỲ|Tò mò, hiếu kỳ
+和平|hépíng|Danh từ / Tính từ|HÒA BÌNH|Hòa bình
+红包|hóngbāo|Danh từ|HỒNG BAO|Bao lì xì
+红绿灯|hónglǜdēng|Danh từ|HỒNG LỤC ĐĂNG|Đèn giao thông, đèn xanh đèn đỏ
+喉咙|hóulóng|Danh từ|HẦU LUNG|Cổ họng
+猴子|hóuzi|Danh từ|HẦU TỬ|Con khỉ
+厚|hòu|Tính từ|HẬU|Dày
+忽然|hūrán|Phó từ|HỐT NHIÊN|Bỗng nhiên, đột nhiên
+呼吸|hūxī|Động từ / Danh từ|HÔ HẤP|Hít thở, hô hấp
+胡椒|hújiāo|Danh từ|HỒ TIÊU|Hạt tiêu
+糊涂|hútu|Tính từ|HỒ ĐỒ|Lú lẫn, hồ đồ, lơ mơ
+互相|hùxiāng|Phó từ|HỖ TƯƠNG|Lẫn nhau, với nhau
+护照|hùzhào|Danh từ|HỘ CHIẾU|Hộ chiếu
+花园|huāyuán|Danh từ|HOA VIÊN|Vườn hoa, khu vườn
+滑|huá|Tính từ / Động từ|HOẠT|Trơn, trượt; lướt, vuốt (màn hình)
+滑雪|huáxuě|Động từ|HOẠT TUYẾT|Trượt tuyết
+话题|huàtí|Danh từ|THOẠI ĐỀ|Đề tài, chủ đề (câu chuyện)
+化妆|huàzhuāng|Động từ|HÓA TRANG|Trang điểm
+恢复|huīfù|Động từ|KHÔI PHỤC|Hồi phục, khôi phục
+回收|huíshōu|Động từ|HỒI THU|Tái chế, thu hồi
+会话|huìhuà|Danh từ|HỘI THOẠI|Hội thoại (bài học), đàm thoại
+会议|huìyì|Danh từ|HỘI NGHỊ|Cuộc họp, hội nghị
+婚礼|hūnlǐ|Danh từ|HÔN LỄ|Lễ cưới, đám cưới
+活|huó|Động từ / Tính từ|HOẠT|Sống; sống, linh hoạt
+活泼|huópō|Tính từ|HOẠT BÁT|Hoạt bát, hiếu động
+或许|huòxǔ|Phó từ|HOẶC HỨA|Có lẽ, có thể
+几乎|jīhū|Phó từ|CƠ HỒ|Hầu như, gần như
+激烈|jīliè|Tính từ|KÍCH LIỆT|Gay gắt, quyết liệt, kịch liệt
+机器|jīqì|Danh từ|CƠ KHÍ|Máy móc
+级|jí|Danh từ|CẤP|Cấp, bậc; lớp (năm học)
+挤|jǐ|Tính từ / Động từ|TẾ|Chật, đông nghịt; chen, chen chúc
+记|jì|Động từ|KÝ|Nhớ; ghi, ghi lại
+记录|jìlù|Động từ / Danh từ|KỶ LỤC|Ghi chép, ghi lại; biên bản
+纪录|jìlù|Danh từ|KỶ LỤC|Kỷ lục; hồ sơ, dữ liệu ghi lại
+纪念|jìniàn|Động từ / Danh từ|KỶ NIỆM|Kỷ niệm, tưởng nhớ; kỷ niệm
+技术|jìshù|Danh từ|KỸ THUẬT|Kỹ thuật, công nghệ
+计算|jìsuàn|Động từ|KẾ TOÁN|Tính toán, tính
+继续|jìxù|Động từ|KẾ TỤC|Tiếp tục
+记者|jìzhě|Danh từ|KÝ GIẢ|Phóng viên, nhà báo
+加热|jiārè|Động từ|GIA NHIỆT|Hâm nóng, làm nóng
+加入|jiārù|Động từ|GIA NHẬP|Gia nhập, tham gia; cho thêm vào
+家事|jiāshì|Danh từ|GIA SỰ|Việc nhà
+家乡|jiāxiāng|Danh từ|GIA HƯƠNG|Quê hương, quê nhà
+家长|jiāzhǎng|Danh từ|GIA TRƯỞNG|Phụ huynh
+假|jiǎ|Tính từ|GIẢ|Giả, giả mạo
+架|jià|Lượng từ / Danh từ|GIÁ|Chiếc (máy bay, máy móc, đàn)
+价格|jiàgé|Danh từ|GIÁ CÁCH|Giá cả
+假期|jiàqī|Danh từ|GIÁ KỲ|Kỳ nghỉ
+价钱|jiàqián|Danh từ|GIÁ TIỀN|Giá tiền
+剪|jiǎn|Động từ|TIỄN|Cắt (bằng kéo)
+检查|jiǎnchá|Động từ|KIỂM TRA|Kiểm tra, khám
+剪刀|jiǎndāo|Danh từ|TIỄN ĐAO|Cái kéo
+减少|jiǎnshǎo|Động từ|GIẢM THIỂU|Giảm, giảm bớt
+见到|jiàndào|Động từ|KIẾN ĐÁO|Gặp được, nhìn thấy
+将来|jiānglái|Danh từ|TƯƠNG LAI|Tương lai, sau này
+奖|jiǎng|Danh từ / Động từ|TƯỞNG|Giải thưởng, phần thưởng
+讲话|jiǎnghuà|Động từ|GIẢNG THOẠI|Nói, phát biểu
+讲价|jiǎngjià|Động từ|GIẢNG GIÁ|Mặc cả, trả giá
+奖学金|jiǎngxuéjīn|Danh từ|TƯỞNG HỌC KIM|Học bổng
+酱油|jiàngyóu|Danh từ|TƯƠNG DU|Xì dầu, nước tương
+交换|jiāohuàn|Động từ|GIAO HOÁN|Trao đổi
+郊区|jiāoqū|Danh từ|GIAO KHU|Vùng ngoại ô
+教师|jiàoshī|Danh từ|GIÁO SƯ|Giáo viên, nhà giáo
+教堂|jiàotáng|Danh từ|GIÁO ĐƯỜNG|Nhà thờ
+教学|jiàoxué|Danh từ / Động từ|GIÁO HỌC|Việc dạy học, giảng dạy
+接受|jiēshòu|Động từ|TIẾP THỤ|Chấp nhận, tiếp nhận
+接下来|jiēxiàlái|Liên từ / Phó từ|TIẾP HẠ LAI|Tiếp theo, sau đây
+节|jié|Lượng từ / Danh từ|TIẾT|Tiết (học), đốt, đoạn
+节目|jiémù|Danh từ|TIẾT MỤC|Chương trình (truyền hình, biểu diễn)
+解决|jiějué|Động từ|GIẢI QUYẾT|Giải quyết
+解释|jiěshì|Động từ / Danh từ|GIẢI THÍCH|Giải thích
+紧|jǐn|Tính từ|KHẨN|Chặt, chật; gấp, căng
+进口|jìnkǒu|Động từ / Danh từ|TIẾN KHẨU|Nhập khẩu
+近年|jìnnián|Danh từ|CẬN NIÊN|Những năm gần đây
+进入|jìnrù|Động từ|TIẾN NHẬP|Đi vào, bước vào
+经济|jīngjì|Danh từ / Tính từ|KINH TẾ|Kinh tế
+警察|jǐngchá|Danh từ|CẢNH SÁT|Cảnh sát
+竞争|jìngzhēng|Động từ / Danh từ|CẠNH TRANH|Cạnh tranh; sự cạnh tranh
+镜子|jìngzi|Danh từ|KÍNH TỬ|Cái gương
+救|jiù|Động từ|CỨU|Cứu
+举|jǔ|Động từ|CỬ|Giơ, nâng lên; đưa ra (ví dụ)
+举办|jǔbàn|Động từ|CỬ BIỆN|Tổ chức (sự kiện)
+举行|jǔxíng|Động từ|CỬ HÀNH|Tổ chức, cử hành (lễ, cuộc họp)
+拒绝|jùjué|Động từ|CỰ TUYỆT|Từ chối
+距离|jùlí|Danh từ / Động từ|CỰ LY|Khoảng cách
+卡通|kǎtōng|Danh từ|TẠP THÔNG|Phim hoạt hình
+开放|kāifàng|Động từ / Tính từ|KHAI PHÓNG|Mở cửa (cho vào), mở ra; cởi mở
+看出|kànchū|Động từ|KHÁN XUẤT|Nhìn ra, nhận ra
+考卷|kǎojuàn|Danh từ|KHẢO QUYỂN|Bài thi, đề thi (tờ giấy)
+考虑|kǎolǜ|Động từ|KHẢO LỰ|Suy nghĩ, cân nhắc
+靠|kào|Động từ / Giới từ|KHẢO|Dựa, tựa; dựa vào, nhờ vào; gần, sát
+靠近|kàojìn|Động từ|KHÁO CẬN|Đến gần, sát gần
+棵|kē|Lượng từ|KHỎA|Cây (đếm cây cối)
+科技|kējì|Danh từ|KHOA KỸ|Khoa học kỹ thuật, công nghệ
+科学|kēxué|Danh từ / Tính từ|KHOA HỌC|Khoa học
+可|kě|Phó từ / Liên từ|KHẢ|(Nhấn mạnh) quả thật, thật là; nhưng mà
+可怜|kělián|Tính từ|KHẢ LIÊN|Đáng thương, tội nghiệp
+课程|kèchéng|Danh từ|KHÓA TRÌNH|Chương trình học, khóa học
+课文|kèwén|Danh từ|KHÓA VĂN|Bài khóa, bài đọc (trong sách)
+空间|kōngjiān|Danh từ|KHÔNG GIAN|Không gian, chỗ
+恐怖|kǒngbù|Tính từ|KHỦNG BỐ|Kinh dị, khủng khiếp
+恐怕|kǒngpà|Phó từ|KHỦNG PHẠ|E rằng, sợ rằng
+口味|kǒuwèi|Danh từ|KHẨU VỊ|Khẩu vị, vị (món ăn)
+口音|kǒuyīn|Danh từ|KHẨU ÂM|Giọng (vùng miền), chất giọng
+口罩|kǒuzhào|Danh từ|KHẨU TRÁO|Khẩu trang
+宽|kuān|Tính từ|KHOAN|Rộng
+快速|kuàisù|Tính từ|KHOÁI TỐC|Nhanh chóng, tốc độ cao
+拉肚子|lādùzi|Động từ|LẠP ĐỖ TỬ|Đi ngoài, tiêu chảy
+辣椒|làjiāo|Danh từ|LẠT TIÊU|Ớt
+来不及|láibují|Động từ|LAI BẤT CẬP|Không kịp
+来得及|láidejí|Động từ|LAI ĐẮC CẬP|Kịp, còn kịp
+来自|láizì|Động từ|LAI TỰ|Đến từ
+懒|lǎn|Tính từ|LÃN|Lười
+浪费|làngfèi|Động từ / Tính từ|LÃNG PHÍ|Lãng phí, phí
+老公|lǎogōng|Danh từ|LÃO CÔNG|Chồng, ông xã (khẩu ngữ)
+老虎|lǎohǔ|Danh từ|LÃO HỔ|Con hổ
+厉害|lìhai|Tính từ|LỆ HẠI|Giỏi, lợi hại; dữ dội, ghê gớm
+老婆|lǎopó|Danh từ|LÃO BÀ|Vợ, bà xã (khẩu ngữ)
+老是|lǎoshì|Phó từ|LÃO THỊ|Lúc nào cũng, cứ, hay (thường không hài lòng)
+老鼠|lǎoshǔ|Danh từ|LÃO THỬ|Con chuột
+理由|lǐyóu|Danh từ|LÝ DO|Lý do
+联络|liánluò|Động từ|LIÊN LẠC|Liên lạc
+练|liàn|Động từ|LUYỆN|Luyện, tập
+亮|liàng|Tính từ|LƯỢNG|Sáng
+量|liàng|Danh từ|LƯỢNG|Lượng, số lượng; liều lượng
+领|lǐng|Động từ|LĨNH|Lĩnh, nhận (tiền, đồ); dẫn
+溜冰|liūbīng|Động từ|LƯU BĂNG|Trượt băng
+流利|liúlì|Tính từ|LƯU LỢI|Lưu loát, trôi chảy
+留学|liúxué|Động từ|LƯU HỌC|Du học
+留言|liúyán|Động từ / Danh từ|LƯU NGÔN|Để lại lời nhắn; lời nhắn, bình luận
+龙|lóng|Danh từ|LONG|Rồng
+路线|lùxiàn|Danh từ|LỘ TUYẾN|Tuyến đường, lộ trình
+旅游|lǚyóu|Động từ / Danh từ|LỮ DU|Du lịch
+律师|lǜshī|Danh từ|LUẬT SƯ|Luật sư
+骂|mà|Động từ|MẠ|Mắng, chửi
+买卖|mǎimài|Danh từ / Động từ|MÃI MẠI|Việc mua bán, buôn bán
+满意|mǎnyì|Tính từ|MÃN Ý|Hài lòng, vừa ý
+满足|mǎnzú|Động từ / Tính từ|MÃN TÚC|Thỏa mãn, đáp ứng; mãn nguyện
+慢用|mànyòng|Động từ|MẠN DỤNG|Mời dùng bữa, ăn ngon miệng (lời mời lịch sự)
+毛笔|máobǐ|Danh từ|MAO BÚT|Bút lông
+没用|méiyòng|Tính từ|MỘT DỤNG|Vô dụng, vô ích
+媒体|méitǐ|Danh từ|MÔI THỂ|Truyền thông, phương tiện truyền thông
+美金|měijīn|Danh từ|MỸ KIM|Đô la Mỹ (khẩu ngữ)
+美食|měishí|Danh từ|MỸ THỰC|Món ngon, ẩm thực
+美元|měiyuán|Danh từ|MỸ NGUYÊN|Đô la Mỹ
+美洲|Měizhōu|Danh từ riêng|MỸ CHÂU|Châu Mỹ
+闷热|mēnrè|Tính từ|MUỘN NHIỆT|Oi bức, nóng ẩm
+梦想|mèngxiǎng|Danh từ / Động từ|MỘNG TƯỞNG|Ước mơ, mơ ước
+迷路|mílù|Động từ|MÊ LỘ|Lạc đường
+密码|mìmǎ|Danh từ|MẬT MÃ|Mật khẩu, mã số
+免费|miǎnfèi|Tính từ / Động từ|MIỄN PHÍ|Miễn phí
+面前|miànqián|Danh từ|DIỆN TIỀN|Trước mặt
+面试|miànshì|Động từ / Danh từ|DIỆN THÍ|Phỏng vấn (xin việc, tuyển sinh); buổi phỏng vấn
+秒|miǎo|Lượng từ|MIỂU|Giây
+民主|mínzhǔ|Danh từ / Tính từ|DÂN CHỦ|Dân chủ
+明白|míngbái|Động từ / Tính từ|MINH BẠCH|Hiểu, rõ
+名词|míngcí|Danh từ|DANH TỪ|Danh từ (từ loại)
+名片|míngpiàn|Danh từ|DANH PHIẾN|Danh thiếp
+摸|mō|Động từ|MÔ|Sờ, chạm
+目标|mùbiāo|Danh từ|MỤC TIÊU|Mục tiêu
+目前|mùqián|Danh từ|MỤC TIỀN|Hiện nay, trước mắt
+拿出|náchū|Động từ|NÃ XUẤT|Lấy ra
+奶油|nǎiyóu|Danh từ|NÃI DU|Kem tươi, bơ (sữa)
+男性|nánxìng|Danh từ|NAM TÍNH|Nam giới, phái nam
+脑子|nǎozi|Danh từ|NÃO TỬ|Não, đầu óc
+内容|nèiróng|Danh từ|NỘI DUNG|Nội dung
+年龄|niánlíng|Danh từ|NIÊN LINH|Tuổi, độ tuổi
+牛仔裤|niúzǎikù|Danh từ|NGƯU TỬ KHỐ|Quần bò, quần jean
+浓|nóng|Tính từ|NÙNG|Đậm, đặc
+农历|nónglì|Danh từ|NÔNG LỊCH|Âm lịch, nông lịch
+暖气|nuǎnqì|Danh từ|NOÃN KHÍ|Lò sưởi, hệ thống sưởi
+女性|nǚxìng|Danh từ|NỮ TÍNH|Nữ giới, phái nữ
+噢|ō|Thán từ|Ô|Ồ, à (chợt hiểu ra)
+喔|ō|Thán từ|Ô|Ồ, ừ (đáp lời, ngạc nhiên nhẹ)
+哦|ó|Thán từ|NGA|Hả, ồ (nghi ngờ, hỏi lại)
+欧元|ōuyuán|Danh từ|ÂU NGUYÊN|Đồng euro
+欧洲|Ōuzhōu|Danh từ riêng|ÂU CHÂU|Châu Âu
+排|pái|Danh từ / Động từ|BÀI|Hàng, dãy; xếp, sắp xếp
+牌子|páizi|Danh từ|BÀI TỬ|Nhãn hiệu, thương hiệu; biển hiệu
+派|pài|Động từ|PHÁI|Cử, phái (người đi làm việc)
+胖子|pàngzi|Danh từ|BÀN TỬ|Người béo (khẩu ngữ, có thể mang tính trêu)
+碰|pèng|Động từ|BÍNH|Chạm, đụng; gặp phải
+碰到|pèngdào|Động từ|BÍNH ĐÁO|Gặp phải, tình cờ gặp; đụng phải
+碰见|pèngjiàn|Động từ|BÍNH KIẾN|Tình cờ gặp
+皮|pí|Danh từ|BÌ|Da; vỏ
+皮肤|pífū|Danh từ|BÌ PHU|Da (người)
+篇|piān|Lượng từ|THIÊN|Bài (văn, báo)
+骗|piàn|Động từ|PHIẾN|Lừa, lừa gạt
+品质|pǐnzhí|Danh từ|PHẨM CHẤT|Chất lượng (cách nói ở Đài Loan)
+平安|píng'ān|Tính từ|BÌNH AN|Bình an
+平板电脑|píngbǎn diànnǎo|Danh từ|BÌNH BẢN ĐIỆN NÃO|Máy tính bảng
+平等|píngděng|Tính từ|BÌNH ĐẲNG|Bình đẳng
+平均|píngjūn|Tính từ / Động từ|BÌNH QUÂN|Trung bình, bình quân; đều
+平日|píngrì|Danh từ|BÌNH NHẬT|Ngày thường
+平时|píngshí|Danh từ|BÌNH THỜI|Bình thường, thường ngày
+破坏|pòhuài|Động từ|PHÁ HOẠI|Phá hoại, làm hỏng
+普遍|pǔbiàn|Tính từ|PHỔ BIẾN|Phổ biến, rộng rãi
+普通|pǔtōng|Tính từ|PHỔ THÔNG|Bình thường, thông thường
+起飞|qǐfēi|Động từ|KHỞI PHI|Cất cánh
+气候|qìhòu|Danh từ|KHÍ HẬU|Khí hậu
+气温|qìwēn|Danh từ|KHÍ ÔN|Nhiệt độ (không khí)
+铅笔|qiānbǐ|Danh từ|DUYÊN BÚT|Bút chì
+签名|qiānmíng|Động từ / Danh từ|THIÊM DANH|Ký tên
+枪|qiāng|Danh từ|THƯƠNG|Súng
+强|qiáng|Tính từ|CƯỜNG|Mạnh, khỏe; giỏi
+抢|qiǎng|Động từ|THƯỞNG|Cướp, giành, tranh
+桥|qiáo|Danh từ|KIỀU|Cây cầu
+切|qiē|Động từ|THIẾT|Cắt, thái (bằng dao)
+亲戚|qīnqi|Danh từ|THÂN THÍCH|Họ hàng, bà con
+亲切|qīnqiè|Tính từ|THÂN THIẾT|Thân thiện, niềm nở
+青少年|qīngshàonián|Danh từ|THANH THIẾU NIÊN|Thanh thiếu niên
+情况|qíngkuàng|Danh từ|TÌNH HUỐNG|Tình hình, tình huống
+请假|qǐngjià|Động từ|THỈNH GIÁ|Xin nghỉ (phép)
+庆祝|qìngzhù|Động từ|KHÁNH CHÚC|Chúc mừng, ăn mừng
+穷|qióng|Tính từ|CÙNG|Nghèo
+球队|qiúduì|Danh từ|CẦU ĐỘI|Đội bóng
+球赛|qiúsài|Danh từ|CẦU TÁI|Trận bóng, trận đấu
+区|qū|Danh từ|KHU|Khu, quận
+全家|quánjiā|Danh từ|TOÀN GIA|Cả nhà, toàn gia đình
+权利|quánlì|Danh từ|QUYỀN LỢI|Quyền lợi, quyền
+全球|quánqiú|Danh từ|TOÀN CẦU|Toàn cầu
+全身|quánshēn|Danh từ|TOÀN THÂN|Toàn thân, khắp người
+却|què|Phó từ|KHƯỚC|Lại, nhưng lại (ngược với mong đợi)
+确定|quèdìng|Động từ / Tính từ|XÁC ĐỊNH|Xác định, chắc chắn
+群|qún|Lượng từ|QUÂN|Đàn, bầy, nhóm
+热门|rèmén|Tính từ|NHIỆT MÔN|Thịnh hành, hot, được ưa chuộng
+热情|rèqíng|Tính từ|NHIỆT TÌNH|Nhiệt tình
+热心|rèxīn|Tính từ|NHIỆT TÂM|Nhiệt tâm, sốt sắng, tốt bụng
+人才|réncái|Danh từ|NHÂN TÀI|Nhân tài
+人口|rénkǒu|Danh từ|NHÂN KHẨU|Dân số
+人数|rénshù|Danh từ|NHÂN SỐ|Số người
+人行道|rénxíngdào|Danh từ|NHÂN HÀNH ĐẠO|Vỉa hè, lối đi bộ
+仍然|réngrán|Phó từ|NHƯNG NHIÊN|Vẫn, vẫn còn
+日期|rìqī|Danh từ|NHẬT KỲ|Ngày tháng, ngày (cụ thể)
+日圆|rìyuán|Danh từ|NHẬT VIÊN|Đồng yên Nhật
+肉松|ròusōng|Danh từ|NHỤC TÙNG|Ruốc, chà bông (thịt sấy tơi)
+软|ruǎn|Tính từ|NHUYỄN|Mềm
+塞车|sāichē|Động từ|TẮC XA|Tắc đường, kẹt xe
+扫|sǎo|Động từ|TẢO|Quét
+扫地|sǎodì|Động từ|TẢO ĐỊA|Quét nhà
+森林|sēnlín|Danh từ|SÂM LÂM|Rừng
+杀|shā|Động từ|SÁT|Giết
+伤|shāng|Danh từ / Động từ|THƯƠNG|Vết thương; làm bị thương, tổn thương
+商量|shāngliáng|Động từ|THƯƠNG LƯỢNG|Bàn bạc, thương lượng
+上班族|shàngbānzú|Danh từ|THƯỢNG BAN TỘC|Người đi làm văn phòng, dân công sở
+烧|shāo|Động từ|THIÊU|Đốt, cháy; nấu; sốt
+少数|shǎoshù|Danh từ|THIỂU SỐ|Thiểu số, số ít
+设备|shèbèi|Danh từ|THIẾT BỊ|Thiết bị
+申请|shēnqǐng|Động từ|THÂN THỈNH|Xin, nộp đơn, đăng ký
+神|shén|Danh từ / Tính từ|THẦN|Thần, thần linh; thần kỳ
+生|shēng|Động từ / Tính từ|SINH|Sinh, đẻ; sống (chưa chín)
+生词|shēngcí|Danh từ|SINH TỪ|Từ mới
+声调|shēngdiào|Danh từ|THANH ĐIỆU|Thanh điệu
+省|shěng|Động từ / Danh từ|TỈNH|Tiết kiệm, đỡ tốn; tỉnh
+剩|shèng|Động từ|THẶNG|Còn lại, thừa
+剩下|shèngxià|Động từ|THẶNG HẠ|Còn lại, thừa lại
+失败|shībài|Động từ / Danh từ|THẤT BẠI|Thất bại; sự thất bại
+湿度|shīdù|Danh từ|THẤP ĐỘ|Độ ẩm
+时常|shícháng|Phó từ|THỜI THƯỜNG|Thường thường, thường hay
+十分|shífēn|Phó từ|THẬP PHÂN|Rất, hết sức, vô cùng
+石头|shítou|Danh từ|THẠCH ĐẦU|Hòn đá, đá
+使用|shǐyòng|Động từ|SỬ DỤNG|Sử dụng
+世纪|shìjì|Danh từ|THẾ KỶ|Thế kỷ
+事实|shìshí|Danh từ|SỰ THỰC|Sự thật, thực tế
+收入|shōurù|Danh từ / Động từ|THU NHẬP|Thu nhập
+首都|shǒudū|Danh từ|THỦ ĐÔ|Thủ đô
+首先|shǒuxiān|Phó từ / Liên từ|THỦ TIÊN|Trước tiên, trước hết
+手指头|shǒuzhǐtou|Danh từ|THỦ CHỈ ĐẦU|Ngón tay
+受|shòu|Động từ|THỤ|Chịu, bị, nhận
+受不了|shòubùliǎo|Động từ|THỤ BẤT LIỄU|Không chịu nổi
+受到|shòudào|Động từ|THỤ ĐÁO|Nhận được, chịu (ảnh hưởng, hoan nghênh)
+受伤|shòushāng|Động từ|THỤ THƯƠNG|Bị thương
+输|shū|Động từ|THÂU|Thua
+蔬菜|shūcài|Danh từ|SƠ THÁI|Rau, rau củ
+数量|shùliàng|Danh từ|SỐ LƯỢNG|Số lượng
+树木|shùmù|Danh từ|THỤ MỘC|Cây cối
+数字|shùzì|Danh từ|SỐ TỰ|Con số, chữ số
+水准|shuǐzhǔn|Danh từ|THỦY CHUẨN|Trình độ, mức độ (cách nói ở Đài Loan)
+顺便|shùnbiàn|Phó từ|THUẬN TIỆN|Tiện thể, nhân tiện
+顺利|shùnlì|Tính từ|THUẬN LỢI|Thuận lợi, suôn sẻ
+说出|shuōchū|Động từ|THUYẾT XUẤT|Nói ra
+说法|shuōfǎ|Danh từ|THUYẾT PHÁP|Cách nói; quan điểm, lời giải thích
+说明|shuōmíng|Động từ / Danh từ|THUYẾT MINH|Giải thích, thuyết minh; lời hướng dẫn
+松|sōng|Tính từ / Động từ|TÙNG|Lỏng, rộng; nới lỏng, thả lỏng
+塑胶|sùjiāo|Danh từ|TỐ GIAO|Nhựa (cách nói ở Đài Loan)
+素食|sùshí|Danh từ|TỐ THỰC|Đồ chay, món chay
+随便|suíbiàn|Tính từ / Phó từ|TÙY TIỆN|Tùy ý, tùy tiện; sao cũng được
+随身碟|suíshēndié|Danh từ|TÙY THÂN ĐIỆP|USB, ổ nhớ cầm tay (cách nói ở Đài Loan)
+随时|suíshí|Phó từ|TÙY THỜI|Bất cứ lúc nào
+它|tā|Đại từ|THA|Nó (chỉ con vật)
+态度|tàidù|Danh từ|THÁI ĐỘ|Thái độ
+摊子|tānzi|Danh từ|THAN TỬ|Sạp hàng, quầy hàng (rong)
+躺|tǎng|Động từ|THẢNG|Nằm
+趟|tàng|Lượng từ|TRANH|Chuyến, lượt (đi lại)
+烫|tàng|Tính từ / Động từ|NĂNG|Nóng, bỏng; là (ủi), làm bỏng
+讨厌|tǎoyàn|Động từ / Tính từ|THẢO YẾM|Ghét; đáng ghét, phiền
+特色|tèsè|Danh từ|ĐẶC SẮC|Nét đặc sắc, đặc điểm
+疼痛|téngtòng|Danh từ / Tính từ|ĐÔNG THỐNG|Cơn đau, sự đau đớn
+提到|tídào|Động từ|ĐỀ ĐÁO|Nhắc đến, đề cập đến
+提醒|tíxǐng|Động từ|ĐỀ TỈNH|Nhắc nhở
+体力|tǐlì|Danh từ|THỂ LỰC|Thể lực, sức lực
+填|tián|Động từ|ĐIỀN|Điền (vào chỗ trống, đơn)
+挑|tiāo|Động từ|KHIÊU|Chọn, lựa
+条件|tiáojiàn|Danh từ|ĐIỀU KIỆN|Điều kiện
+贴|tiē|Động từ|THIẾP|Dán
+铁路|tiělù|Danh từ|THIẾT LỘ|Đường sắt
+停止|tíngzhǐ|Động từ|ĐÌNH CHỈ|Ngừng, dừng
+通常|tōngcháng|Phó từ|THÔNG THƯỜNG|Thông thường, thường
+通过|tōngguò|Động từ|THÔNG QUA|Thông qua, đi qua; thi đỗ
+通知|tōngzhī|Động từ / Danh từ|THÔNG TRI|Thông báo, báo cho biết; thông báo
+同事|tóngshì|Danh từ|ĐỒNG SỰ|Đồng nghiệp
+痛苦|tòngkǔ|Tính từ / Danh từ|THỐNG KHỔ|Đau khổ, khổ sở
+投|tóu|Động từ|ĐẦU|Ném, bỏ vào; bỏ (phiếu)
+突然|tūrán|Phó từ / Tính từ|ĐỘT NHIÊN|Đột nhiên, bỗng nhiên
+土|tǔ|Danh từ|THỔ|Đất
+土地|tǔdì|Danh từ|THỔ ĐỊA|Đất đai
+团体|tuántǐ|Danh từ|ĐOÀN THỂ|Đoàn thể, nhóm, tập thể
+推|tuī|Động từ|THÔI|Đẩy
+推荐|tuījiàn|Động từ|SUY TIẾN|Giới thiệu, đề cử, gợi ý
+退步|tuìbù|Động từ|THOÁI BỘ|Thụt lùi, sa sút
+退休|tuìxiū|Động từ|THOÁI HƯU|Nghỉ hưu
+瓦斯|wǎsī|Danh từ|NGÕA TƯ|Khí ga (nấu ăn)
+外语|wàiyǔ|Danh từ|NGOẠI NGỮ|Ngoại ngữ
+玩具|wánjù|Danh từ|NGOẠN CỤ|Đồ chơi
+网|wǎng|Danh từ|VÕNG|Mạng (internet); lưới
+网友|wǎngyǒu|Danh từ|VÕNG HỮU|Bạn trên mạng; cư dân mạng
+伟大|wěidà|Tính từ|VĨ ĐẠI|Vĩ đại
+未来|wèilái|Danh từ|VỊ LAI|Tương lai
+温度|wēndù|Danh từ|ÔN ĐỘ|Nhiệt độ
+温暖|wēnnuǎn|Tính từ|ÔN NOÃN|Ấm áp
+文具|wénjù|Danh từ|VĂN CỤ|Văn phòng phẩm, đồ dùng học tập
+文章|wénzhāng|Danh từ|VĂN CHƯƠNG|Bài văn, bài viết
+文字|wénzì|Danh từ|VĂN TỰ|Chữ viết, văn tự
+问好|wènhǎo|Động từ|VẤN HẢO|Hỏi thăm, gửi lời hỏi thăm
+屋顶|wūdǐng|Danh từ|ỐC ĐỈNH|Mái nhà
+无论|wúlùn|Liên từ|VÔ LUẬN|Bất luận, dù (thường đi với 都)
+舞台|wǔtái|Danh từ|VŨ ĐÀI|Sân khấu
+吸引|xīyǐn|Động từ|HẤP DẪN|Thu hút, hấp dẫn
+喜爱|xǐ'ài|Động từ|HỈ ÁI|Yêu thích
+细|xì|Tính từ|TẾ|Mảnh, nhỏ; tỉ mỉ, kỹ
+系|xì|Danh từ|HỆ|Khoa (trong trường đại học)
+虾子|xiāzi|Danh từ|HÀ TỬ|Con tôm
+吓|xià|Động từ|HÁCH|Dọa, làm giật mình
+线|xiàn|Danh từ|TUYẾN|Dây, sợi; vạch, đường kẻ; tuyến (xe, tàu)
+现金|xiànjīn|Danh từ|HIỆN KIM|Tiền mặt
+相反|xiāngfǎn|Tính từ / Liên từ|TƯƠNG PHẢN|Trái ngược, ngược lại
+香水|xiāngshuǐ|Danh từ|HƯƠNG THỦY|Nước hoa
+相同|xiāngtóng|Tính từ|TƯƠNG ĐỒNG|Giống nhau, như nhau
+香烟|xiāngyān|Danh từ|HƯƠNG YÊN|Thuốc lá (điếu)
+想念|xiǎngniàn|Động từ|TƯỞNG NIỆM|Nhớ, nhớ nhung
+想起|xiǎngqǐ|Động từ|TƯỞNG KHỞI|Nhớ ra, nhớ lại
+享受|xiǎngshòu|Động từ|HƯỞNG THỤ|Hưởng thụ, tận hưởng
+想象|xiǎngxiàng|Động từ / Danh từ|TƯỞNG TƯỢNG|Tưởng tượng; sự tưởng tượng
+巷|xiàng|Danh từ|HẠNG|Ngõ, hẻm (đơn vị địa chỉ ở Đài Loan)
+巷口|xiàngkǒu|Danh từ|HẠNG KHẨU|Đầu ngõ, đầu hẻm
+巷子|xiàngzi|Danh từ|HẠNG TỬ|Ngõ, hẻm
+消夜|xiāoyè|Danh từ|TIÊU DẠ|Bữa ăn khuya
+小说|xiǎoshuō|Danh từ|TIỂU THUYẾT|Tiểu thuyết
+小偷|xiǎotōu|Danh từ|TIỂU THÂU|Kẻ trộm
+校长|xiàozhǎng|Danh từ|HIỆU TRƯỞNG|Hiệu trưởng
+血|xiě|Danh từ|HUYẾT|Máu
+新郎|xīnláng|Danh từ|TÂN LANG|Chú rể
+新娘|xīnniáng|Danh từ|TÂN NƯƠNG|Cô dâu
+薪水|xīnshui|Danh từ|TÂN THỦY|Tiền lương
+新台币|Xīntáibì|Danh từ|TÂN ĐÀI TỆ|Đài tệ (tiền Đài Loan)
+信心|xìnxīn|Danh từ|TÍN TÂM|Lòng tin, sự tự tin
+兴奋|xīngfèn|Tính từ|HƯNG PHẤN|Phấn khởi, hào hứng
+醒|xǐng|Động từ|TỈNH|Tỉnh, thức dậy
+幸运|xìngyùn|Tính từ|HẠNH VẬN|May mắn
+修|xiū|Động từ|TU|Sửa, sửa chữa
+修理|xiūlǐ|Động từ|TU LÝ|Sửa chữa
+休闲|xiūxián|Động từ / Tính từ|HƯU NHÀN|Thư giãn, giải trí (lúc rảnh); kiểu thường ngày
+学费|xuéfèi|Danh từ|HỌC PHÍ|Học phí
+训练|xùnliàn|Động từ / Danh từ|HUẤN LUYỆN|Huấn luyện, tập luyện
+压力|yālì|Danh từ|ÁP LỰC|Áp lực
+牙齿|yáchǐ|Danh từ|NHA XỈ|Răng
+亚洲|Yàzhōu|Danh từ riêng|Á CHÂU|Châu Á
+烟火|yānhuǒ|Danh từ|YÊN HỎA|Pháo hoa
+严格|yángé|Tính từ|NGHIÊM CÁCH|Nghiêm khắc, nghiêm ngặt
+研究所|yánjiùsuǒ|Danh từ|NGHIÊN CỨU SỞ|Sau đại học, cao học (bậc thạc sĩ)
+演讲|yǎnjiǎng|Động từ / Danh từ|DIỄN GIẢNG|Diễn thuyết, phát biểu; bài diễn thuyết
+眼泪|yǎnlèi|Danh từ|NHÃN LỆ|Nước mắt
+演员|yǎnyuán|Danh từ|DIỄN VIÊN|Diễn viên
+羊|yáng|Danh từ|DƯƠNG|Con dê, con cừu
+养|yǎng|Động từ|DƯỠNG|Nuôi
+邀请|yāoqǐng|Động từ / Danh từ|YÊU THỈNH|Mời; lời mời
+咬|yǎo|Động từ|GIẢO|Cắn
+要不然|yàobùrán|Liên từ|YẾU BẤT NHIÊN|Nếu không thì
+要紧|yàojǐn|Tính từ|YẾU KHẨN|Quan trọng, gấp; (không) sao
+页|yè|Lượng từ|HIỆT|Trang
+叶子|yèzi|Danh từ|DIỆP TỬ|Lá cây
+移民|yímín|Động từ / Danh từ|DI DÂN|Di dân, định cư nước ngoài; người nhập cư
+一边|yìbiān|Phó từ / Danh từ|NHẤT BIÊN|Vừa ... vừa ...; một bên
+艺术|yìshù|Danh từ|NGHỆ THUẬT|Nghệ thuật
+一同|yìtóng|Phó từ|NHẤT ĐỒNG|Cùng nhau, cùng
+意外|yìwài|Danh từ / Tính từ|Ý NGOẠI|Tai nạn, sự cố; bất ngờ
+饮食|yǐnshí|Danh từ|ẨM THỰC|Ăn uống, chế độ ăn
+英雄|yīngxióng|Danh từ|ANH HÙNG|Anh hùng
+赢|yíng|Động từ|DOANH|Thắng
+影片|yǐngpiàn|Danh từ|ẢNH PHIẾN|Video, đoạn phim (cách nói ở Đài Loan)
+影印|yǐngyìn|Động từ|ẢNH ẤN|Photo, sao chụp
+硬|yìng|Tính từ|NGẠNH|Cứng
+勇敢|yǒnggǎn|Tính từ|DŨNG CẢM|Dũng cảm
+永远|yǒngyuǎn|Phó từ|VĨNH VIỄN|Mãi mãi, vĩnh viễn
+用处|yòngchù|Danh từ|DỤNG XỨ|Công dụng, tác dụng
+用力|yònglì|Động từ / Phó từ|DỤNG LỰC|Dùng sức, gắng sức
+用心|yòngxīn|Tính từ / Phó từ|DỤNG TÂM|Chuyên tâm, để tâm, chu đáo
+邮差|yóuchāi|Danh từ|BƯU SAI|Người đưa thư
+有关|yǒuguān|Động từ / Tính từ|HỮU QUAN|Liên quan, có liên quan
+语法|yǔfǎ|Danh từ|NGỮ PHÁP|Ngữ pháp
+遇到|yùdào|Động từ|NGỘ ĐÁO|Gặp, gặp phải
+遇见|yùjiàn|Động từ|NGỘ KIẾN|Gặp, gặp gỡ (tình cờ)
+玉米|yùmǐ|Danh từ|NGỌC MỄ|Ngô, bắp
+预习|yùxí|Động từ|DỰ TẬP|Chuẩn bị bài trước, xem trước bài
+员工|yuángōng|Danh từ|VIÊN CÔNG|Nhân viên, công nhân viên
+愿望|yuànwàng|Danh từ|NGUYỆN VỌNG|Điều ước, mong ước
+月饼|yuèbǐng|Danh từ|NGUYỆT BÍNH|Bánh Trung thu
+阅读|yuèdú|Động từ / Danh từ|DUYỆT ĐỘC|Đọc; đọc hiểu
+云|yún|Danh từ|VÂN|Mây
+运气|yùnqi|Danh từ|VẬN KHÍ|Vận may, số
+载|zài|Động từ|TẢI|Chở, chở đi
+责任|zérèn|Danh từ|TRÁCH NHIỆM|Trách nhiệm
+增加|zēngjiā|Động từ|TĂNG GIA|Tăng, tăng thêm
+展览|zhǎnlǎn|Danh từ / Động từ|TRIỂN LÃM|Triển lãm
+战争|zhànzhēng|Danh từ|CHIẾN TRANH|Chiến tranh
+着急|zhāojí|Tính từ|TRƯỚC CẤP|Sốt ruột, lo lắng
+找钱|zhǎoqián|Động từ|TRẢO TIỀN|Trả lại tiền thừa, thối tiền
+真正|zhēnzhèng|Tính từ / Phó từ|CHÂN CHÍNH|Thật sự, chân chính
+阵|zhèn|Lượng từ|TRẬN|Trận, đợt, cơn (mưa, gió, một khoảng thời gian)
+整理|zhěnglǐ|Động từ|CHỈNH LÝ|Sắp xếp, dọn dẹp, chỉnh lý
+整天|zhěngtiān|Danh từ|CHỈNH THIÊN|Cả ngày, suốt ngày
+政府|zhèngfǔ|Danh từ|CHÍNH PHỦ|Chính phủ
+证明|zhèngmíng|Động từ / Danh từ|CHỨNG MINH|Chứng minh; giấy chứng nhận
+正确|zhèngquè|Tính từ|CHÍNH XÁC|Chính xác, đúng
+政治|zhèngzhì|Danh từ|CHÍNH TRỊ|Chính trị
+支持|zhīchí|Động từ|CHI TRÌ|Ủng hộ
+之后|zhīhòu|Danh từ|CHI HẬU|Sau khi, sau đó
+之间|zhījiān|Danh từ|CHI GIAN|Giữa (hai bên)
+之前|zhīqián|Danh từ|CHI TIỀN|Trước khi, trước đây
+之中|zhīzhōng|Danh từ|CHI TRUNG|Trong số, trong
+直|zhí|Tính từ / Phó từ|TRỰC|Thẳng; thẳng, liên tục
+值得|zhídé|Động từ|TRỊ ĐẮC|Đáng, xứng đáng
+职业|zhíyè|Danh từ|CHỨC NGHIỆP|Nghề nghiệp
+指|zhǐ|Động từ|CHỈ|Chỉ, chỉ vào
+只是|zhǐshì|Phó từ / Liên từ|CHỈ THỊ|Chỉ là; chỉ có điều
+制度|zhìdù|Danh từ|CHẾ ĐỘ|Chế độ
+至少|zhìshǎo|Phó từ|CHÍ THIỂU|Ít nhất, tối thiểu
+中文系|Zhōngwénxì|Danh từ|TRUNG VĂN HỆ|Khoa tiếng Trung (Hán văn)
+终于|zhōngyú|Phó từ|CHUNG Ư|Cuối cùng (thì), rốt cuộc
+种类|zhǒnglèi|Danh từ|CHỦNG LOẠI|Chủng loại, loại
+种|zhòng|Động từ|CHÚNG|Trồng
+重点|zhòngdiǎn|Danh từ|TRỌNG ĐIỂM|Trọng điểm, điểm chính
+重视|zhòngshì|Động từ|TRỌNG THỊ|Coi trọng, chú trọng
+竹子|zhúzi|Danh từ|TRÚC TỬ|Cây tre, trúc
+煮|zhǔ|Động từ|CHỬ|Nấu, luộc
+煮饭|zhǔfàn|Động từ|CHỬ PHẠN|Nấu cơm, nấu ăn
+主角|zhǔjiǎo|Danh từ|CHỦ GIÁC|Vai chính, nhân vật chính
+主任|zhǔrèn|Danh từ|CHỦ NHIỆM|Chủ nhiệm, trưởng (phòng, ban)
+主题|zhǔtí|Danh từ|CHỦ ĐỀ|Chủ đề
+主要|zhǔyào|Tính từ|CHỦ YẾU|Chủ yếu, chính
+专家|zhuānjiā|Danh từ|CHUYÊN GIA|Chuyên gia
+专心|zhuānxīn|Tính từ|CHUYÊN TÂM|Chuyên tâm, tập trung
+专业|zhuānyè|Danh từ / Tính từ|CHUYÊN NGHIỆP|Chuyên môn; chuyên nghiệp
+赚|zhuàn|Động từ|TRÁM|Kiếm (tiền), lời
+赚钱|zhuànqián|Động từ|TRÁM TIỀN|Kiếm tiền
+追|zhuī|Động từ|TRUY|Đuổi theo; theo đuổi
+准时|zhǔnshí|Tính từ|CHUẨN THỜI|Đúng giờ
+资讯|zīxùn|Danh từ|TƯ TẤN|Thông tin; công nghệ thông tin (ở Đài Loan)
+资源|zīyuán|Danh từ|TƯ NGUYÊN|Tài nguyên
+子女|zǐnǚ|Danh từ|TỬ NỮ|Con cái
+自动|zìdòng|Tính từ|TỰ ĐỘNG|Tự động
+自我|zìwǒ|Đại từ / Tính từ|TỰ NGÃ|Bản thân, cái tôi; chỉ biết đến mình
+自信|zìxìn|Danh từ / Tính từ|TỰ TÍN|Sự tự tin; tự tin
+宗教|zōngjiào|Danh từ|TÔNG GIÁO|Tôn giáo
+总共|zǒnggòng|Phó từ|TỔNG CỘNG|Tổng cộng
+总统|zǒngtǒng|Danh từ|TỔNG THỐNG|Tổng thống
+粽子|zòngzi|Danh từ|TỔNG TỬ|Bánh ú, bánh chưng (ăn dịp Đoan Ngọ)
+租金|zūjīn|Danh từ|TÔ KIM|Tiền thuê
+足够|zúgòu|Tính từ / Động từ|TÚC CẤU|Đủ, đầy đủ
+祖父|zǔfù|Danh từ|TỔ PHỤ|Ông nội (văn viết)
+祖母|zǔmǔ|Danh từ|TỔ MẪU|Bà nội (văn viết)
+醉|zuì|Tính từ / Động từ|TÚY|Say (rượu)
+做出|zuòchū|Động từ|TỐ XUẤT|Làm ra, đưa ra (quyết định, thành tích)
+作家|zuòjiā|Danh từ|TÁC GIA|Nhà văn
+做梦|zuòmèng|Động từ|TỐ MỘNG|Nằm mơ, mơ
+作者|zuòzhě|Danh từ|TÁC GIẢ|Tác giả
+唉|āi|Thán từ|AI|Ôi, chao ôi (than thở, tiếc)
+岸|àn|Danh từ|NGẠN|Bờ (sông, biển)
+暗|àn|Tính từ|ÁM|Tối, u tối
+案子|ànzi|Danh từ|ÁN TỬ|Vụ án, vụ việc; dự án (khẩu ngữ)
+熬夜|áoyè|Động từ|NGAO DẠ|Thức khuya
+拜访|bàifǎng|Động từ|BÁI PHỎNG|Đến thăm, thăm hỏi
+拜年|bàinián|Động từ|BÁI NIÊN|Chúc Tết, đi chúc Tết
+扮演|bànyǎn|Động từ|BAN DIỄN|Đóng vai, sắm vai
+包裹|bāoguǒ|Danh từ|BAO KHỎA|Bưu kiện, bưu phẩm
+包含|bāohán|Động từ|BAO HÀM|Bao gồm, chứa
+宝|bǎo|Danh từ|BẢO|Báu vật, bảo bối; cục cưng
+保持|bǎochí|Động từ|BẢO TRÌ|Giữ, duy trì
+保证|bǎozhèng|Động từ / Danh từ|BẢO CHỨNG|Bảo đảm, cam đoan
+背后|bèihòu|Danh từ|BỐI HẬU|Phía sau, sau lưng
+背景|bèijǐng|Danh từ|BỐI CẢNH|Bối cảnh; phông nền
+背心|bèixīn|Danh từ|BỐI TÂM|Áo ba lỗ, áo gi-lê
+办事处|bànshìchù|Danh từ|BIỆN SỰ XỨ|Văn phòng đại diện, văn phòng làm việc
+本|běn|Đại từ / Lượng từ|BẢN|Này, ... này (của chính mình)
+本人|běnrén|Đại từ|BẢN NHÂN|Bản thân, chính người đó
+被子|bèizi|Danh từ|BỊ TỬ|Chăn, mền
+避免|bìmiǎn|Động từ|TỊ MIỄN|Tránh, tránh khỏi
+编|biān|Động từ|BIÊN|Biên soạn, soạn; nghĩ ra, bịa (chuyện); đan
+表面|biǎomiàn|Danh từ|BIỂU DIỆN|Bề mặt, bề ngoài
+鼻涕|bítì|Danh từ|TỊ THẾ|Nước mũi
+笔|bǐ|Lượng từ|BÚT|Khoản (tiền)
+比|bǐ|Giới từ / Động từ|TỈ|(Tỉ số) so với, tỉ số
+表哥|biǎogē|Danh từ|BIỂU CA|Anh họ (con của cô, cậu, dì)
+表妹|biǎomèi|Danh từ|BIỂU MUỘI|Em họ (gái, con của cô, cậu, dì)
+表达|biǎodá|Động từ|BIỂU ĐẠT|Biểu đạt, bày tỏ
+表格|biǎogé|Danh từ|BIỂU CÁCH|Biểu mẫu, bảng
+表示|biǎoshì|Động từ|BIỂU THỊ|Biểu thị, cho biết, tỏ ý
+冰凉|bīngliáng|Tính từ|BĂNG LƯƠNG|Mát lạnh, lạnh buốt
+并|bìng|Phó từ|TỊNH|(Đứng trước phủ định) hoàn toàn không, chẳng hề
+病情|bìngqíng|Danh từ|BỆNH TÌNH|Bệnh tình
+脖子|bózi|Danh từ|BỘT TỬ|Cổ
+不安|bù'ān|Tính từ|BẤT AN|Bất an, lo lắng
+不当|búdàng|Tính từ|BẤT ĐƯƠNG|Không thỏa đáng, không phù hợp
+不见得|bújiànde|Phó từ|BẤT KIẾN ĐẮC|Chưa chắc, không hẳn
+不幸|búxìng|Tính từ / Danh từ|BẤT HẠNH|Bất hạnh, không may
+布|bù|Danh từ|BỐ|Vải
+部门|bùmén|Danh từ|BỘ MÔN|Bộ phận, phòng ban
+不免|bùmiǎn|Phó từ|BẤT MIỄN|Khó tránh khỏi, không khỏi
+不足|bùzú|Tính từ / Danh từ|BẤT TÚC|Không đủ, thiếu; điểm thiếu sót
+采|cǎi|Động từ|THẢI|Hái, ngắt
+采用|cǎiyòng|Động từ|THÁI DỤNG|Áp dụng, sử dụng
+餐点|cāndiǎn|Danh từ|XAN ĐIỂM|Món ăn, suất ăn (trong thực đơn)
+参考|cānkǎo|Động từ|THAM KHẢO|Tham khảo
+藏|cáng|Động từ|TÀNG|Giấu, cất giấu
+操场|cāochǎng|Danh từ|THAO TRƯỜNG|Sân vận động (trường học), sân tập
+草地|cǎodì|Danh từ|THẢO ĐỊA|Bãi cỏ
+测验|cèyàn|Danh từ / Động từ|TRẮC NGHIỆM|Bài kiểm tra; kiểm tra, đo
+差别|chābié|Danh từ|SAI BIỆT|Sự khác biệt
+差异|chāyì|Danh từ|SAI DỊ|Sự khác biệt, dị biệt
+产生|chǎnshēng|Động từ|SẢN SINH|Sinh ra, nảy sinh
+长短|chángduǎn|Danh từ|TRƯỜNG ĐOẢN|Độ dài, dài ngắn
+尝试|chángshì|Động từ|THƯỜNG THÍ|Thử, thử nghiệm
+常识|chángshì|Danh từ|THƯỜNG THỨC|Kiến thức thông thường, hiểu biết phổ thông
+称为|chēngwéi|Động từ|XƯNG VI|Được gọi là
+成|chéng|Động từ / Số từ|THÀNH|Trở thành, thành; một phần mười
+成果|chéngguǒ|Danh từ|THÀNH QUẢ|Thành quả
+成就|chéngjiù|Danh từ|THÀNH TỰU|Thành tựu
+乘客|chéngkè|Danh từ|THỪA KHÁCH|Hành khách
+成立|chénglì|Động từ|THÀNH LẬP|Thành lập
+成年|chéngnián|Động từ|THÀNH NIÊN|Trưởng thành, đến tuổi thành niên
+成人|chéngrén|Danh từ|THÀNH NHÂN|Người lớn, người trưởng thành
+承认|chéngrèn|Động từ|THỪA NHẬN|Thừa nhận
+持续|chíxù|Động từ|TRÌ TỤC|Kéo dài, tiếp diễn
+尺|chǐ|Danh từ / Lượng từ|XÍCH|Thước kẻ; thước (đơn vị đo chiều dài)
+冲|chōng|Động từ|XUNG|Lao tới, xông tới
+充满|chōngmǎn|Động từ|SUNG MÃN|Tràn đầy, đầy ắp
+冲突|chōngtú|Danh từ / Động từ|XUNG ĐỘT|Xung đột
+重|chóng|Phó từ|TRÙNG|Lại, lần nữa (làm lại)
+出版|chūbǎn|Động từ|XUẤT BẢN|Xuất bản
+出产|chūchǎn|Động từ|XUẤT SẢN|Sản xuất, có sản vật (vùng)
+初一|chūyī|Danh từ|SƠ NHẤT|Mùng một (Tết, đầu tháng âm lịch)
+出院|chūyuàn|Động từ|XUẤT VIỆN|Xuất viện, ra viện
+初中|chūzhōng|Danh từ|SƠ TRUNG|Trung học cơ sở, cấp hai
+除非|chúfēi|Liên từ|TRỪ PHI|Trừ phi
+处理|chǔlǐ|Động từ|XỬ LÝ|Xử lý, giải quyết
+处|chù|Danh từ|XỨ|Chỗ, nơi, điểm (văn viết)
+传来|chuánlái|Động từ|TRUYỀN LAI|Truyền đến, vọng lại
+传说|chuánshuō|Danh từ / Động từ|TRUYỀN THUYẾT|Truyền thuyết
+传真|chuánzhēn|Danh từ / Động từ|TRUYỀN CHÂN|Máy fax, bản fax; gửi fax
+窗口|chuāngkǒu|Danh từ|SONG KHẨU|Quầy giao dịch, ô cửa (bán vé, làm thủ tục)
+创新|chuàngxīn|Động từ / Tính từ|SÁNG TÂN|Đổi mới, sáng tạo cái mới
+创意|chuàngyì|Danh từ|SÁNG Ý|Ý tưởng sáng tạo, sự sáng tạo
+创造|chuàngzào|Động từ|SÁNG TẠO|Tạo ra, sáng tạo
+春联|chūnlián|Danh từ|XUÂN LIÊN|Câu đối Tết
+此|cǐ|Đại từ|THỬ|Này, đây (văn viết)
+刺激|cìjī|Động từ / Tính từ|THÍCH KÍCH|Kích thích, hồi hộp, gay cấn
+葱|cōng|Danh từ|THÔNG|Hành lá
+从此|cóngcǐ|Phó từ|TÒNG THỬ|Từ đó, từ đấy trở đi
+从事|cóngshì|Động từ|TÒNG SỰ|Làm (nghề), theo (ngành)
+存档|cúndàng|Động từ|TỒN ĐÁNG|Lưu tập tin, lưu lại
+达到|dádào|Động từ|ĐẠT ĐÁO|Đạt được, đạt tới
+打扮|dǎban|Động từ|ĐẢ BAN|Trang điểm, ăn diện
+打包|dǎbāo|Động từ|ĐẢ BAO|Gói mang về; đóng gói
+打架|dǎjià|Động từ|ĐẢ GIÁ|Đánh nhau
+打喷嚏|dǎpēntì|Động từ|ĐẢ PHÚN ĐẾ|Hắt hơi
+打听|dǎting|Động từ|ĐẢ THÍNH|Hỏi thăm, dò hỏi
+打字|dǎzì|Động từ|ĐẢ TỰ|Đánh máy, gõ chữ
+大方|dàfāng|Tính từ|ĐẠI PHƯƠNG|Hào phóng, rộng rãi; tự nhiên (không e dè)
+大量|dàliàng|Tính từ|ĐẠI LƯỢNG|Số lượng lớn, nhiều
+大名|dàmíng|Danh từ|ĐẠI DANH|Quý danh, đại danh (lịch sự); tên tuổi
+大约|dàyuē|Phó từ|ĐẠI ƯỚC|Khoảng, ước chừng
+待会|dàihuǐ|Danh từ|ĐÃI HỘI|Lát nữa, chốc nữa
+代名词|dàimíngcí|Danh từ|ĐẠI DANH TỪ|Đại từ (từ loại)
+单纯|dānchún|Tính từ|ĐƠN THUẦN|Đơn thuần, ngây thơ; đơn giản
+当初|dāngchū|Danh từ|ĐƯƠNG SƠ|Lúc đầu, hồi đó
+当地|dāngdì|Danh từ|ĐƯƠNG ĐỊA|Địa phương, nơi đó, bản địa
+当年|dāngnián|Danh từ|ĐƯƠNG NIÊN|Năm đó, hồi ấy
+当天|dàngtiān|Danh từ|ĐƯƠNG THIÊN|Ngay hôm đó, trong ngày
+到达|dàodá|Động từ|ĐÁO ĐẠT|Đến nơi, tới
+道德|dàodé|Danh từ|ĐẠO ĐỨC|Đạo đức
+到底|dàodǐ|Phó từ|ĐÁO ĐỂ|Rốt cuộc, cuối cùng thì
+道理|dàolǐ|Danh từ|ĐẠO LÝ|Lẽ phải, đạo lý
+道路|dàolù|Danh từ|ĐẠO LỘ|Đường sá
+倒是|dàoshì|Phó từ|ĐẢO THỊ|Lại (trái với dự đoán), thì (nhượng bộ)
+等待|děngdài|Động từ|ĐẰNG ĐÃI|Chờ đợi
+的确|díquè|Phó từ|ĐÍCH XÁC|Quả thật, đích thực
+地板|dìbǎn|Danh từ|ĐỊA BẢN|Sàn nhà
+地理|dìlǐ|Danh từ|ĐỊA LÝ|Địa lý
+弟妹|dìmèi|Danh từ|ĐỆ MUỘI|Em dâu; em trai và em gái
+地下室|dìxiàshì|Danh từ|ĐỊA HẠ THẤT|Tầng hầm
+点头|diǎntóu|Động từ|ĐIỂM ĐẦU|Gật đầu
+典型|diǎnxíng|Tính từ / Danh từ|ĐIỂN HÌNH|Điển hình
+电器|diànqì|Danh từ|ĐIỆN KHÍ|Đồ điện, thiết bị điện
+电视剧|diànshìjù|Danh từ|ĐIỆN THỊ KỊCH|Phim truyền hình
+电视台|diànshìtái|Danh từ|ĐIỆN THỊ ĐÀI|Đài truyền hình
+调查|diàochá|Động từ / Danh từ|ĐIỀU TRA|Điều tra; cuộc điều tra, khảo sát
+钓鱼|diàoyú|Động từ|ĐIẾU NGƯ|Câu cá
+订购|dìnggòu|Động từ|ĐÍNH CẤU|Đặt mua
+订婚|dìnghūn|Động từ|ĐÍNH HÔN|Đính hôn
+毒|dú|Danh từ / Tính từ|ĐỘC|Chất độc; độc
+读者|dúzhě|Danh từ|ĐỘC GIẢ|Độc giả
+度过|dùguò|Động từ|ĐỘ QUÁ|Trải qua (một khoảng thời gian), vượt qua
+度假|dùjià|Động từ|ĐỘ GIÁ|Đi nghỉ mát
+端|duān|Động từ|ĐOAN|Bưng, bê (bằng hai tay)
+对待|duìdài|Động từ|ĐỐI ĐÃI|Đối xử, đối đãi
+对手|duìshǒu|Danh từ|ĐỐI THỦ|Đối thủ
+发表|fābiǎo|Động từ|PHÁT BIỂU|Công bố, đăng (bài), phát biểu
+发财|fācái|Động từ|PHÁT TÀI|Phát tài, giàu lên
+发出|fāchū|Động từ|PHÁT XUẤT|Phát ra, gửi đi
+发炎|fāyán|Động từ|PHÁT VIÊM|Viêm, bị viêm
+发型|fàxíng|Danh từ|PHÁT HÌNH|Kiểu tóc
+反|fǎn|Tính từ / Động từ|PHẢN|Ngược, trái; phản đối
+反正|fǎnzhèng|Phó từ|PHẢN CHÍNH|Dù sao, đằng nào cũng
+犯|fàn|Động từ|PHẠM|Phạm (lỗi, tội)
+范围|fànwéi|Danh từ|PHẠM VI|Phạm vi
+犯罪|fànzuì|Động từ|PHẠM TỘI|Phạm tội
+方式|fāngshì|Danh từ|PHƯƠNG THỨC|Phương thức, cách thức
+方形|fāngxíng|Danh từ|PHƯƠNG HÌNH|Hình vuông
+放松|fàngsōng|Động từ|PHÓNG TÙNG|Thả lỏng, thư giãn
+放学|fàngxué|Động từ|PHÓNG HỌC|Tan học
+肥胖|féipàng|Tính từ|PHÌ BÀN|Béo phì
+费|fèi|Động từ / Danh từ|PHÍ|Tốn, hao (thời gian, tiền); phí, chi phí
+分别|fēnbié|Phó từ / Động từ|PHÂN BIỆT|Lần lượt, riêng rẽ; chia tay, phân biệt
+分手|fēnshǒu|Động từ|PHÂN THỦ|Chia tay (người yêu)
+粉|fěn|Danh từ / Tính từ|PHẦN|Bột; màu hồng (khẩu ngữ)
+粉红|fěnhóng|Tính từ|PHẦN HỒNG|Màu hồng
+疯|fēng|Tính từ / Động từ|PHONG|Điên, dở hơi
+否则|fǒuzé|Liên từ|PHỦ TẮC|Nếu không thì
+夫妇|fūfù|Danh từ|PHU PHỤ|Vợ chồng, phu phụ
+幅|fú|Lượng từ|BỨC|Bức (tranh)
+服装|fúzhuāng|Danh từ|PHỤC TRANG|Trang phục
+付出|fùchū|Động từ|PHÓ XUẤT|Bỏ ra, cống hiến; trả (giá)
+负责|fùzé|Động từ / Tính từ|PHỤ TRÁCH|Phụ trách, chịu trách nhiệm
+改善|gǎishàn|Động từ|CẢI THIỆN|Cải thiện
+赶|gǎn|Động từ|CẢN|Vội, kịp; đuổi
+赶紧|gǎnjǐn|Phó từ|CẢN KHẨN|Nhanh chóng, mau
+高大|gāodà|Tính từ|CAO ĐẠI|Cao lớn
+高速|gāosù|Tính từ|CAO TỐC|Cao tốc, tốc độ cao
+歌唱|gēchàng|Động từ|CA XƯỚNG|Ca hát
+歌词|gēcí|Danh từ|CA TỪ|Lời bài hát
+隔壁|gébì|Danh từ|CÁCH BÍCH|Nhà bên cạnh, hàng xóm sát vách
+格子|gézi|Danh từ|CÁCH TỬ|Ô vuông; kẻ ca-rô
+个子|gèzi|Danh từ|CÁ TỬ|Vóc người, dáng người (cao thấp)
+各自|gèzì|Đại từ|CÁC TỰ|Mỗi người, ai nấy (tự mình)
+根本|gēnběn|Phó từ / Danh từ|CĂN BẢN|Hoàn toàn (không), căn bản
+根据|gēnjù|Giới từ / Danh từ|CĂN CỨ|Căn cứ vào, dựa theo
+工程师|gōngchéngshī|Danh từ|CÔNG TRÌNH SƯ|Kỹ sư
+功夫|gōngfu|Danh từ|CÔNG PHU|Võ thuật, kung fu; công sức, thời gian
+公开|gōngkāi|Động từ / Tính từ|CÔNG KHAI|Công khai
+购物|gòuwù|Động từ|CẤU VẬT|Mua sắm
+古代|gǔdài|Danh từ|CỔ ĐẠI|Thời cổ đại, ngày xưa
+固定|gùdìng|Tính từ / Động từ|CỐ ĐỊNH|Cố định
+故乡|gùxiāng|Danh từ|CỐ HƯƠNG|Quê hương, cố hương
+刮|guā|Động từ|QUÁT|(Gió) thổi
+挂号|guàhào|Động từ|QUẢI HIỆU|Lấy số khám bệnh, đăng ký khám; gửi bảo đảm
+怪不得|guàibùde|Phó từ|QUÁI BẤT ĐẮC|Thảo nào, hèn chi
+关于|guānyú|Giới từ|QUAN Ư|Về, liên quan đến
+官员|guānyuán|Danh từ|QUAN VIÊN|Quan chức
+管理|guǎnlǐ|Động từ / Danh từ|QUẢN LÝ|Quản lý
+光线|guāngxiàn|Danh từ|QUANG TUYẾN|Ánh sáng (trong phòng, nơi nào đó)
+规模|guīmó|Danh từ|QUY MÔ|Quy mô
+鬼|guǐ|Danh từ|QUỶ|Ma, quỷ
+国语|Guóyǔ|Danh từ|QUỐC NGỮ|Quốc ngữ (tiếng phổ thông, cách gọi ở Đài Loan)
+果然|guǒrán|Phó từ|QUẢ NHIÊN|Quả nhiên
+过分|guòfèn|Tính từ|QUÁ PHÂN|Quá đáng, quá mức
+过敏|guòmǐn|Động từ|QUÁ MẪN|Dị ứng
+过夜|guòyè|Động từ|QUÁ DẠ|Qua đêm, ngủ lại
+哈欠|hāqiàn|Danh từ|CÁP KHIẾM|Cái ngáp (打哈欠 = ngáp)
+海报|hǎibào|Danh từ|HẢI BÁO|Áp phích, poster
+海滩|hǎitān|Danh từ|HẢI THAN|Bãi biển
+汗水|hànshuǐ|Danh từ|HÃN THỦY|Mồ hôi
+好运|hǎoyùn|Danh từ|HẢO VẬN|Vận may
+好动|hàodòng|Tính từ|HIẾU ĐỘNG|Hiếu động
+好学|hàoxué|Tính từ|HIẾU HỌC|Hiếu học, ham học
+喝醉|hēzuì|Động từ|HÁT TÚY|Uống say
+合理|héli|Tính từ|HỢP LÝ|Hợp lý
+合约|héyuē|Danh từ|HỢP ƯỚC|Hợp đồng
+黑暗|hēi'àn|Tính từ / Danh từ|HẮC ÁM|Tối tăm, u tối; bóng tối
+恨|hèn|Động từ|HẬN|Hận, ghét cay ghét đắng
+后果|hòuguǒ|Danh từ|HẬU QUẢ|Hậu quả
+忽略|hūlüè|Động từ|HỐT LƯỢC|Bỏ qua, lơ là, xem nhẹ
+湖|hú|Danh từ|HỒ|Hồ (nước)
+胡子|húzi|Danh từ|HỒ TỬ|Râu
+互动|hùdòng|Động từ / Danh từ|HỖ ĐỘNG|Tương tác
+户外|hùwài|Danh từ|HỘ NGOẠI|Ngoài trời
+花费|huāfèi|Danh từ / Động từ|HOA PHÍ|Chi phí, khoản tiêu; tiêu tốn
+花生|huāshēng|Danh từ|HOA SINH|Lạc, đậu phộng
+画面|huàmiàn|Danh từ|HỌA DIỆN|Hình ảnh, cảnh (trên màn hình, phim)
+怀疑|huáiyí|Động từ|HOÀI NGHI|Nghi ngờ
+回头|huítóu|Động từ|HỒI ĐẦU|Quay đầu lại, ngoảnh lại
+回想|huíxiǎng|Động từ|HỒI TƯỞNG|Nhớ lại, hồi tưởng
+婚姻|hūnyīn|Danh từ|HÔN NHÂN|Hôn nhân
+活力|huólì|Danh từ|HOẠT LỰC|Sức sống, sinh lực
+货|huò|Danh từ|HÓA|Hàng hóa
+基础|jīchǔ|Danh từ|CƠ SỞ|Nền tảng, cơ sở
+积极|jījí|Tính từ|TÍCH CỰC|Tích cực
+及格|jígé|Động từ|CẬP CÁCH|Đạt (điểm qua), đỗ
+急忙|jímáng|Tính từ / Phó từ|CẤP MANG|Vội vàng, hấp tấp
+即使|jíshǐ|Liên từ|TỨC SỬ|Cho dù, dù cho (thường đi với 也)
+急诊|jízhěn|Danh từ|CẤP CHẨN|Cấp cứu, khoa cấp cứu
+集中|jízhōng|Động từ|TẬP TRUNG|Tập trung
+技巧|jìqiǎo|Danh từ|KỸ XẢO|Kỹ năng, kỹ xảo, mẹo
+既然|jìrán|Liên từ|KÝ NHIÊN|Đã (như thế) thì (既然A就B)
+记忆|jìyì|Danh từ / Động từ|KÝ ỨC|Trí nhớ, ký ức
+吉他|jítā|Danh từ|CÁT THA|Đàn ghi-ta
+家电|jiādiàn|Danh từ|GIA ĐIỆN|Đồ điện gia dụng
+家教|jiājiào|Danh từ|GIA GIÁO|Gia sư; giáo dục trong gia đình, nề nếp
+加强|jiāqiáng|Động từ|GIA CƯỜNG|Tăng cường
+假如|jiǎrú|Liên từ|GIẢ NHƯ|Giả như, nếu
+假装|jiǎzhuāng|Động từ|GIẢ TRANG|Giả vờ
+嫁|jià|Động từ|GIÁ|Lấy chồng, gả
+价值|jiàzhí|Danh từ|GIÁ TRỊ|Giá trị
+尖|jiān|Tính từ|TIÊM|Nhọn
+煎|jiān|Động từ|TIÊN|Rán, áp chảo
+减肥|jiǎnféi|Động từ|GIẢM PHÌ|Giảm cân
+简直|jiǎnzhí|Phó từ|GIẢN TRỰC|Quả thực là, đúng là (nhấn mạnh)
+渐渐|jiànjiàn|Phó từ|TIỆM TIỆM|Dần dần
+建筑|jiànzhú|Danh từ / Động từ|KIẾN TRÚC|Công trình kiến trúc, kiến trúc
+降低|jiàngdī|Động từ|GIÁNG ĐÊ|Giảm, hạ thấp
+江|jiāng|Danh từ|GIANG|Sông (lớn)
+将近|jiāngjìn|Phó từ|TƯƠNG CẬN|Gần, xấp xỉ (sắp đến con số)
+胶带|jiāodài|Danh từ|GIAO ĐỚI|Băng dính
+交流|jiāoliú|Động từ / Danh từ|GIAO LƯU|Giao lưu, trao đổi
+郊外|jiāowài|Danh từ|GIAO NGOẠI|Vùng ngoại ô, ngoại thành
+脚步|jiǎobù|Danh từ|CƯỚC BỘ|Bước chân
+叫醒|jiàoxǐng|Động từ|KHIẾU TỈNH|Gọi dậy, đánh thức
+接触|jiēchù|Động từ|TIẾP XÚC|Tiếp xúc
+街道|jiēdào|Danh từ|NHAI ĐẠO|Đường phố
+阶段|jiēduàn|Danh từ|GIAI ĐOẠN|Giai đoạn
+接近|jiējìn|Động từ|TIẾP CẬN|Tiếp cận, đến gần
+结合|jiéhé|Động từ|KẾT HỢP|Kết hợp
+结论|jiélùn|Danh từ|KẾT LUẬN|Kết luận
+节庆|jiéqìng|Danh từ|TIẾT KHÁNH|Lễ hội, ngày lễ tết
+斤|jīn|Lượng từ|CÂN|Cân Tàu (= 600g ở Đài Loan)
+今后|jīnhòu|Danh từ|KIM HẬU|Từ nay về sau
+金钱|jīnqián|Danh từ|KIM TIỀN|Tiền bạc
+今日|jīnrì|Danh từ|KIM NHẬT|Hôm nay (văn viết), ngày nay
+进一步|jìnyíbù|Phó từ|TIẾN NHẤT BỘ|Thêm một bước, hơn nữa
+惊讶|jīngyà|Tính từ|KINH NHẠ|Ngạc nhiên, kinh ngạc
+经理|jīnglǐ|Danh từ|KINH LÝ|Giám đốc, quản lý
+景色|jǐngsè|Danh từ|CẢNH SẮC|Phong cảnh, cảnh sắc
+静|jìng|Tính từ|TĨNH|Yên tĩnh, lặng
+竟然|jìngrán|Phó từ|CÁNH NHIÊN|Lại, vậy mà, không ngờ
+酒吧|jiǔbā|Danh từ|TỬU BA|Quán bar
+救护车|jiùhùchē|Danh từ|CỨU HỘ XA|Xe cứu thương
+舅舅|jiùjiu|Danh từ|CỮU CỮU|Cậu (anh hoặc em trai của mẹ)
+舅妈|jiùmā|Danh từ|CỮU MA|Mợ (vợ của cậu)
+就算|jiùsuàn|Liên từ|TỰU TOÁN|Cho dù, dẫu cho (thường đi với 也)
+居民|jūmín|Danh từ|CƯ DÂN|Cư dân, người dân
+居然|jūrán|Phó từ|CƯ NHIÊN|Vậy mà, lại (ngoài dự đoán)
+举例|jǔlì|Động từ|CỬ LỆ|Nêu ví dụ
+举手|jǔshǒu|Động từ|CỬ THỦ|Giơ tay
+聚|jù|Động từ|TỤ|Tụ họp, sum họp
+聚餐|jùcān|Động từ|TỤ XAN|Liên hoan, ăn uống tụ tập
+据说|jùshuō|Động từ|CỨ THUYẾT|Nghe nói, tương truyền
+具体|jùtǐ|Tính từ|CỤ THỂ|Cụ thể
+绝对|juéduì|Phó từ / Tính từ|TUYỆT ĐỐI|Tuyệt đối, chắc chắn
+角色|juésè|Danh từ|GIÁC SẮC|Vai diễn, vai trò
+决心|juéxīn|Danh từ / Động từ|QUYẾT TÂM|Quyết tâm
+军队|jūnduì|Danh từ|QUÂN ĐỘI|Quân đội
+卡车|kǎchē|Danh từ|TẠP XA|Xe tải
+开动|kāidòng|Động từ|KHAI ĐỘNG|Bắt đầu ăn (mời cầm đũa); khởi động
+开花|kāihuā|Động từ|KHAI HOA|Nở hoa
+开水|kāishuǐ|Danh từ|KHAI THỦY|Nước sôi, nước đun sôi
+砍|kǎn|Động từ|KHẢM|Chặt, đốn
+看不起|kànbùqǐ|Động từ|KHÁN BẤT KHỞI|Coi thường, khinh thường
+看得起|kàndeqǐ|Động từ|KHÁN ĐẮC KHỞI|Coi trọng, nể (thường dùng khiêm tốn)
+看来|kànlái|Động từ|KHÁN LAI|Xem ra, có vẻ
+科系|kēxì|Danh từ|KHOA HỆ|Khoa, ngành học (đại học)
+可靠|kěkào|Tính từ|KHẢ KHÁO|Đáng tin cậy
+可笑|kěxiào|Tính từ|KHẢ TIỂU|Buồn cười, nực cười
+客户|kèhù|Danh từ|KHÁCH HỘ|Khách hàng (của công ty)
+课堂|kètáng|Danh từ|KHÓA ĐƯỜNG|Lớp học, giờ học (trên lớp)
+客运|kèyùn|Danh từ|KHÁCH VẬN|Xe khách đường dài (ở Đài Loan)
+肯|kěn|Động từ|KHẲNG|Chịu, bằng lòng
+肯定|kěndìng|Phó từ / Động từ|KHẲNG ĐỊNH|Chắc chắn; khẳng định
+空中|kōngzhōng|Danh từ|KHÔNG TRUNG|Trên không, trên trời
+口水|kǒushuǐ|Danh từ|KHẨU THỦY|Nước miếng, nước bọt
+扣子|kòuzi|Danh từ|KHẨU TỬ|Cúc áo, khuy
+款式|kuǎnshì|Danh từ|KHOẢN THỨC|Kiểu dáng, mẫu mã
+拉链|lāliàn|Danh từ|LẠP LUYỆN|Khóa kéo
+来回|láihuí|Danh từ / Động từ|LAI HỒI|Khứ hồi, cả đi lẫn về; qua lại
+来源|láiyuán|Danh từ|LAI NGUYÊN|Nguồn, nguồn gốc
+懒得|lǎnde|Động từ|LÃN ĐẮC|Lười (làm gì), chẳng buồn
+浪漫|làngmàn|Tính từ|LÃNG MẠN|Lãng mạn
+冷门|lěngmén|Tính từ|LÃNH MÔN|Ít người quan tâm, không thịnh hành
+老年|lǎonián|Danh từ|LÃO NIÊN|Tuổi già, người cao tuổi
+乐观|lèguān|Tính từ|LẠC QUAN|Lạc quan
+乐趣|lèqù|Danh từ|LẠC THÚ|Niềm vui, thú vui
+类型|lèixíng|Danh từ|LOẠI HÌNH|Loại hình, thể loại
+离婚|líhūn|Động từ|LY HÔN|Ly hôn
+理发|lǐfà|Động từ|LÝ PHÁT|Cắt tóc
+理想|lǐxiǎng|Danh từ / Tính từ|LÝ TƯỞNG|Lý tưởng, ước mơ; lý tưởng
+力气|lìqi|Danh từ|LỰC KHÍ|Sức lực
+例外|lìwài|Danh từ / Động từ|LỆ NGOẠI|Ngoại lệ
+连续|liánxù|Động từ / Phó từ|LIÊN TỤC|Liên tục, liên tiếp
+脸红|liǎnhóng|Động từ|KIỂM HỒNG|Đỏ mặt
+恋爱|liàn'ài|Động từ / Danh từ|LUYẾN ÁI|Yêu đương; chuyện tình yêu
+良好|liánghǎo|Tính từ|LƯƠNG HẢO|Tốt, tốt đẹp
+了不起|liǎobùqǐ|Tính từ|LIỄU BẤT KHỞI|Đáng nể, ghê gớm, phi thường
+林|lín|Danh từ|LÂM|Rừng
+淋浴|línyù|Động từ|LÂM DỤC|Tắm vòi sen
+零食|língshí|Danh từ|LINH THỰC|Đồ ăn vặt
+留念|liúniàn|Động từ|LƯU NIỆM|Làm kỷ niệm, lưu niệm
+露营|lùyíng|Động từ|LỘ DOANH|Cắm trại
+论文|lùnwén|Danh từ|LUẬN VĂN|Luận văn
+买单|mǎidān|Động từ|MÃI ĐƠN|Thanh toán, tính tiền (nhà hàng)
+麦|mài|Danh từ|MẠCH|Lúa mì, lúa mạch
+卖座|màizuò|Tính từ|MẠI TỌA|Ăn khách, bán chạy vé
+毛病|máobìng|Danh từ|MAO BỆNH|Tật, bệnh; lỗi, trục trặc
+贸易|màoyì|Danh từ|MẬU DỊCH|Thương mại, mậu dịch
+美好|měihǎo|Tính từ|MỸ HẢO|Tốt đẹp
+美容院|měiróngyuàn|Danh từ|MỸ DUNG VIỆN|Thẩm mỹ viện, tiệm làm đẹp
+美味|měiwèi|Tính từ / Danh từ|MỸ VỊ|Ngon, thơm ngon; món ngon
+门市|ménshì|Danh từ|MÔN THỊ|Cửa hàng (bán lẻ của một hãng)
+迷人|mírén|Tính từ|MÊ NHÂN|Quyến rũ, hấp dẫn
+米饭|mǐfàn|Danh từ|MỄ PHẠN|Cơm (gạo nấu)
+米粉|mǐfěn|Danh từ|MỄ PHẤN|Bún gạo, miến gạo (bánh bún kiểu Đài Loan)
+面|miàn|Danh từ / Lượng từ|DIỆN|Mặt, bề mặt; tấm (đếm gương, cờ)
+面对|miànduì|Động từ|DIỆN ĐỐI|Đối mặt
+面粉|miànfěn|Danh từ|MIẾN PHẤN|Bột mì
+面谈|miàntán|Động từ|DIỆN ĐÀM|Phỏng vấn, nói chuyện trực tiếp
+秒钟|miǎozhōng|Danh từ|MIỂU CHUNG|Giây (đồng hồ)
+民间|mínjiān|Danh từ|DÂN GIAN|Dân gian
+民宿|mínsù|Danh từ|DÂN TÚC|Nhà nghỉ homestay
+民众|mínzhòng|Danh từ|DÂN CHÚNG|Dân chúng, người dân
+民族|mínzú|Danh từ|DÂN TỘC|Dân tộc
+名称|míngchēng|Danh từ|DANH XƯNG|Tên gọi
+名叫|míngjiào|Động từ|DANH KHIẾU|Tên là
+名牌|míngpái|Danh từ|DANH BÀI|Hàng hiệu, thương hiệu nổi tiếng
+明星|míngxīng|Danh từ|MINH TINH|Ngôi sao (người nổi tiếng)
+命令|mìnglìng|Danh từ / Động từ|MỆNH LỆNH|Mệnh lệnh; ra lệnh
+命运|mìngyùn|Danh từ|MỆNH VẬN|Số phận, vận mệnh
+末|mò|Danh từ|MẠT|Cuối (thời kỳ), chót
+木|mù|Danh từ|MỘC|Gỗ; cây
+目的地|mùdìdì|Danh từ|MỤC ĐÍCH ĐỊA|Điểm đến, nơi đến
+木头|mùtou|Danh từ|MỘC ĐẦU|Gỗ, khúc gỗ
+拿手|náshǒu|Tính từ|NÃ THỦ|Sở trường, giỏi (làm việc gì)
+耐心|nàixīn|Danh từ / Tính từ|NẠI TÂM|Sự kiên nhẫn; kiên nhẫn
+难道|nándào|Phó từ|NAN ĐẠO|Lẽ nào, chẳng lẽ
+难得|nándé|Tính từ|NAN ĐẮC|Hiếm có, khó có được
+难怪|nánguài|Phó từ|NAN QUÁI|Thảo nào, hèn chi
+男士|nánshì|Danh từ|NAM SĨ|Quý ông, nam giới (cách nói lịch sự)
+难忘|nánwàng|Tính từ|NAN VONG|Khó quên, không thể quên
+男子|nánzi|Danh từ|NAM TỬ|Nam giới, đàn ông (văn viết)
+脑袋|nǎodài|Danh từ|NÃO ĐẠI|Cái đầu (khẩu ngữ); đầu óc
+内裤|nèikù|Danh từ|NỘI KHỐ|Quần lót
+内心|nèixīn|Danh từ|NỘI TÂM|Nội tâm, trong lòng
+内衣|nèiyī|Danh từ|NỘI Y|Đồ lót
+腻|nì|Tính từ|NỊ|Ngán, chán; ngấy (đồ ăn nhiều dầu mỡ)
+年代|niándài|Danh từ|NIÊN ĐẠI|Thời đại; thập niên
+年糕|niángāo|Danh từ|NIÊN CAO|Bánh tổ, bánh nếp Tết
+宁可|níngkě|Liên từ|NINH KHẢ|Thà, thà rằng
+柠檬|níngméng|Danh từ|NINH MÔNG|Quả chanh
+宁愿|níngyuàn|Liên từ|NINH NGUYỆN|Thà, thà là (tự nguyện chọn)
+农药|nóngyào|Danh từ|NÔNG DƯỢC|Thuốc trừ sâu
+弄错|nòngcuò|Động từ|LỘNG THÁC|Làm sai, nhầm
+暖和|nuǎnhuo|Tính từ|NOÃN HÒA|Ấm, ấm áp
+女士|nǚshì|Danh từ|NỮ SĨ|Quý bà, quý cô, bà (cách gọi lịch sự)
+女子|nǚzi|Danh từ|NỮ TỬ|Phụ nữ, nữ giới (văn viết)
+偶尔|ǒu'ěr|Phó từ|NGẪU NHĨ|Thỉnh thoảng, đôi khi
+拍手|pāishǒu|Động từ|PHÁCH THỦ|Vỗ tay
+排球|páiqiú|Danh từ|BÀI CẦU|Bóng chuyền
+配合|pèihé|Động từ|PHỐI HỢP|Phối hợp, hợp tác
+碰面|pèngmiàn|Động từ|BÍNH DIỆN|Gặp mặt, gặp nhau
+匹|pī|Lượng từ|THẤT|Con (dùng đếm ngựa)
+批评|pīpíng|Động từ / Danh từ|PHÊ BÌNH|Phê bình, chỉ trích
+皮带|pídài|Danh từ|BÌ ĐỚI|Thắt lưng, dây nịt
+脾气|píqì|Danh từ|TÌ KHÍ|Tính khí, tính nết
+骗人|piànrén|Động từ|PHIẾN NHÂN|Lừa người, nói dối
+骗子|piànzi|Danh từ|PHIẾN TỬ|Kẻ lừa đảo
+品牌|pǐnpái|Danh từ|PHẨM BÀI|Thương hiệu, nhãn hiệu
+乒乓球|pīngpāngqiú|Danh từ|BINH BẰNG CẦU|Bóng bàn
+平|píng|Tính từ|BÌNH|Bằng, phẳng; ngang bằng
+平静|píngjìng|Tính từ|BÌNH TĨNH|Bình tĩnh, yên bình
+婆婆|pópo|Danh từ|BÀ BÀ|Mẹ chồng; bà cụ
+妻子|qīzi|Danh từ|THÊ TỬ|Vợ
+期待|qídài|Động từ|KỲ ĐÃI|Mong đợi, chờ mong
+期间|qíjiān|Danh từ|KỲ GIAN|Thời gian, trong thời kỳ
+期望|qíwàng|Danh từ / Động từ|KỲ VỌNG|Kỳ vọng, sự mong đợi; kỳ vọng
+旗子|qízi|Danh từ|KỲ TỬ|Lá cờ
+气氛|qìfēn|Danh từ|KHÍ PHÂN|Bầu không khí
+气功|qìgōng|Danh từ|KHÍ CÔNG|Khí công
+气象|qìxiàng|Danh từ|KHÍ TƯỢNG|Khí tượng, thời tiết
+企业|qǐyè|Danh từ|XÍ NGHIỆP|Doanh nghiệp
+千万|qiānwàn|Phó từ|THIÊN VẠN|Nhất định, dù thế nào cũng (dặn dò)
+前进|qiánjìn|Động từ|TIỀN TIẾN|Tiến lên, tiến về phía trước
+强大|qiángdà|Tính từ|CƯỜNG ĐẠI|Lớn mạnh, hùng mạnh
+敲|qiāo|Động từ|XAO|Gõ
+亲爱|qīn'ài|Tính từ|THÂN ÁI|Thân yêu, thân mến
+亲密|qīnmì|Tính từ|THÂN MẬT|Thân mật, gần gũi
+亲人|qīnrén|Danh từ|THÂN NHÂN|Người thân
+清|qīng|Tính từ|THANH|Trong; rõ
+轻便|qīngbiàn|Tính từ|KHINH TIỆN|Gọn nhẹ, tiện lợi
+青年|qīngnián|Danh từ|THANH NIÊN|Thanh niên
+清早|qīngzǎo|Danh từ|THANH TẢO|Sáng sớm
+请教|qǐngjiào|Động từ|THỈNH GIÁO|Thỉnh giáo, xin chỉ bảo
+求|qiú|Động từ|CẦU|Cầu xin, nhờ
+区域|qūyù|Danh từ|KHU VỰC|Khu vực, vùng
+取|qǔ|Động từ|THỦ|Lấy, nhận; đặt (tên)
+劝|quàn|Động từ|KHUYẾN|Khuyên
+缺点|quēdiǎn|Danh từ|KHUYẾT ĐIỂM|Khuyết điểm, nhược điểm
+热量|rèliàng|Danh từ|NHIỆT LƯỢNG|Năng lượng (calo) trong thức ăn
+人家|rénjiā|Danh từ / Đại từ|NHÂN GIA|Nhà, hộ gia đình; người ta
+人类|rénlèi|Danh từ|NHÂN LOẠI|Loài người, nhân loại
+人们|rénmen|Danh từ|NHÂN MÔN|Mọi người, người ta
+人民|rénmín|Danh từ|NHÂN DÂN|Nhân dân
+人生|rénshēng|Danh từ|NHÂN SINH|Cuộc đời, đời người
+忍|rěn|Động từ|NHẪN|Nhịn, chịu đựng
+认得|rènde|Động từ|NHẬN ĐẮC|Nhận ra, biết (mặt, chữ)
+任何|rènhé|Đại từ|NHIỆM HÀ|Bất kỳ, bất cứ
+任务|rènwù|Danh từ|NHIỆM VỤ|Nhiệm vụ
+扔|rēng|Động từ|NHƯNG|Ném, vứt
+日常|rìcháng|Tính từ|NHẬT THƯỜNG|Thường ngày, hằng ngày
+日出|rìchū|Danh từ|NHẬT XUẤT|Mặt trời mọc, bình minh
+肉类|ròulèi|Danh từ|NHỤC LOẠI|Các loại thịt
+如今|rújīn|Danh từ|NHƯ KIM|Ngày nay, bây giờ
+入|rù|Động từ|NHẬP|Vào
+入境|rùjìng|Động từ|NHẬP CẢNH|Nhập cảnh
+弱|ruò|Tính từ|NHƯỢC|Yếu
+若是|ruòshì|Liên từ|NHƯỢC THỊ|Nếu, nếu như (văn viết)
+赛跑|sàipǎo|Danh từ / Động từ|TÁI BÀO|Cuộc chạy đua; chạy thi
+三角形|sānjiǎoxíng|Danh từ|TAM GIÁC HÌNH|Hình tam giác
+嫂嫂|sǎosao|Danh từ|TẨU TẨU|Chị dâu
+扫把|sàobǎ|Danh từ|TẢO BẢ|Cái chổi
+色彩|sècǎi|Danh từ|SẮC THÁI|Màu sắc
+沙|shā|Danh từ|SA|Cát
+沙滩|shātān|Danh từ|SA THAN|Bãi cát, bãi biển
+沙子|shāzi|Danh từ|SA TỬ|Cát, hạt cát
+伤害|shānghài|Động từ / Danh từ|THƯƠNG HẠI|Làm tổn thương, gây hại; tổn hại
+伤心|shāngxīn|Tính từ|THƯƠNG TÂM|Đau lòng, buồn
+上街|shàngjiē|Động từ|THƯỢNG NHAI|Ra phố, đi phố (mua sắm)
+少年|shàonián|Danh từ|THIẾU NIÊN|Thiếu niên
+少女|shàonǚ|Danh từ|THIẾU NỮ|Thiếu nữ, cô gái trẻ
+设计|shèjì|Động từ / Danh từ|THIẾT KẾ|Thiết kế; bản thiết kế
+社区|shèqū|Danh từ|XÃ KHU|Khu dân cư, cộng đồng
+身|shēn|Danh từ / Lượng từ|THÂN|Thân, người; bộ (quần áo)
+伸|shēn|Động từ|THÂN|Duỗi, thò, giơ ra
+身材|shēncái|Danh từ|THÂN TÀI|Vóc dáng, thân hình
+身分|shēnfèn|Danh từ|THÂN PHẬN|Thân phận, danh tính, tư cách
+深刻|shēnkè|Tính từ|THÂM KHẮC|Sâu sắc
+深夜|shēnyè|Danh từ|THÂM DẠ|Đêm khuya
+甚至|shènzhì|Liên từ / Phó từ|THẬM CHÍ|Thậm chí
+生产|shēngchǎn|Động từ|SINH SẢN|Sản xuất
+升级|shēngjí|Động từ|THĂNG CẤP|Nâng cấp; lên cấp
+生命|shēngmìng|Danh từ|SINH MỆNH|Sinh mạng, sự sống
+生肖|shēngxiào|Danh từ|SINH TIÊU|Con giáp (tuổi theo 12 con vật)
+生长|shēngzhǎng|Động từ|SINH TRƯỞNG|Sinh trưởng, mọc, lớn lên
+胜利|shènglì|Danh từ / Động từ|THẮNG LỢI|Chiến thắng, thắng lợi; chiến thắng
+失恋|shīliàn|Động từ|THẤT LUYẾN|Thất tình
+失望|shīwàng|Tính từ / Động từ|THẤT VỌNG|Thất vọng
+时代|shídài|Danh từ|THỜI ĐẠI|Thời đại
+实际|shíjì|Tính từ / Danh từ|THỰC TẾ|Thực tế
+时期|shíqī|Danh từ|THỜI KỲ|Thời kỳ
+实现|shíxiàn|Động từ|THỰC HIỆN|Thực hiện, biến thành hiện thực
+实用|shíyòng|Tính từ|THỰC DỤNG|Thiết thực, dùng được nhiều
+适当|shìdàng|Tính từ|THÍCH ĐÁNG|Thích hợp, phù hợp
+室内|shìnèi|Danh từ|THẤT NỘI|Trong nhà, trong phòng
+室外|shìwài|Danh từ|THẤT NGOẠI|Ngoài trời
+事业|shìyè|Danh từ|SỰ NGHIỆP|Sự nghiệp
+适应|shìyìng|Động từ|THÍCH ỨNG|Thích nghi, thích ứng
+收费|shōufèi|Động từ|THU PHÍ|Thu phí, tính phí
+收集|shōují|Động từ|THU TẬP|Sưu tầm, thu thập
+熟悉|shóuxī|Động từ / Tính từ|THỤC TẤT|Quen thuộc, rành
+首|shǒu|Lượng từ|THỦ|Bài (dùng đếm bài hát, bài thơ)
+手术|shǒushù|Danh từ|THỦ THUẬT|Phẫu thuật, ca mổ
+受得了|shòudeliǎo|Động từ|THỤ ĐẮC LIỄU|Chịu được, chịu nổi
+受骗|shòupiàn|Động từ|THỤ PHIẾN|Bị lừa
+梳子|shūzi|Danh từ|SƠ TỬ|Cái lược
+叔父|shúfù|Danh từ|THÚC PHỤ|Chú (em trai của bố, cách nói trang trọng)
+数学|shùxué|Danh từ|SỐ HỌC|Môn toán
+帅哥|shuàigē|Danh từ|SOÁI CA|Anh chàng đẹp trai
+双方|shuāngfāng|Danh từ|SONG PHƯƠNG|Hai bên, đôi bên
+睡眠|shuìmián|Danh từ|THỤY MIÊN|Giấc ngủ
+说不定|shuōbúdìng|Phó từ|THUYẾT BẤT ĐỊNH|Biết đâu, không chừng
+丝|sī|Danh từ / Lượng từ|TI|Tơ, lụa; sợi (vật thái nhỏ)
+思考|sīkǎo|Động từ|TƯ KHẢO|Suy nghĩ, suy ngẫm
+死亡|sǐwáng|Động từ|TỬ VONG|Tử vong, chết
+四处|sìchù|Danh từ|TỨ XỨ|Khắp nơi, bốn phía
+四周|sìzhōu|Danh từ|TỨ CHU|Xung quanh
+蒜|suàn|Danh từ|TOÁN|Tỏi
+算了|suànle|Động từ|TOÁN LIỄU|Thôi, bỏ đi
+算是|suànshì|Động từ|TOÁN THỊ|Coi như, được xem là
+缩水|suōshuǐ|Động từ|SÚC THỦY|Co lại (vải sau khi giặt), bị co
+抬|tái|Động từ|ĐÀI|Ngẩng, nâng; khiêng
+太极拳|tàijíquán|Danh từ|THÁI CỰC QUYỀN|Thái cực quyền
+摊贩|tānfàn|Danh từ|THAN PHÁN|Người bán hàng rong, quầy hàng ven đường
+摊位|tānwèi|Danh từ|THAN VỊ|Sạp hàng, gian hàng
+弹|tán|Động từ|ĐÀN|Đánh, gảy (đàn)
+谈恋爱|tánliàn'ài|Động từ|ĐÀM LUYẾN ÁI|Yêu đương, hẹn hò
+汤圆|tāngyuán|Danh từ|THANG VIÊN|Bánh trôi nước (viên nếp)
+逃|táo|Động từ|ĐÀO|Chạy trốn, thoát
+特点|tèdiǎn|Danh từ|ĐẶC ĐIỂM|Đặc điểm
+特性|tèxìng|Danh từ|ĐẶC TÍNH|Đặc tính
+疼|téng|Tính từ / Động từ|ĐÔNG|Đau; thương, cưng chiều
+梯子|tīzi|Danh từ|THÊ TỬ|Cái thang
+提高|tígāo|Động từ|ĐỀ CAO|Nâng cao
+提供|tígōng|Động từ|ĐỀ CUNG|Cung cấp
+体重|tǐzhòng|Danh từ|THỂ TRỌNG|Cân nặng
+天空|tiānkōng|Danh từ|THIÊN KHÔNG|Bầu trời
+天生|tiānshēng|Tính từ|THIÊN SINH|Bẩm sinh, trời sinh
+田|tián|Danh từ|ĐIỀN|Ruộng, đồng ruộng
+调整|tiáozhěng|Động từ|ĐIỀU CHỈNH|Điều chỉnh
+挑战|tiǎozhàn|Động từ / Danh từ|KHIÊU CHIẾN|Thử thách, thách thức; thử thách
+铁|tiě|Danh từ|THIẾT|Sắt
+听话|tīnghuà|Tính từ|THÍNH THOẠI|Nghe lời, ngoan
+通|tōng|Động từ / Tính từ|THÔNG|Thông, thông suốt; dẫn tới
+童年|tóngnián|Danh từ|ĐỒNG NIÊN|Tuổi thơ
+同情|tóngqíng|Động từ|ĐỒNG TÌNH|Thông cảm, thương hại
+统一|tǒngyī|Động từ / Tính từ|THỐNG NHẤT|Thống nhất; đồng nhất
+投资|tóuzī|Động từ / Danh từ|ĐẦU TƯ|Đầu tư; khoản đầu tư
+图画|túhuà|Danh từ|ĐỒ HỌA|Tranh vẽ
+图书|túshū|Danh từ|ĐỒ THƯ|Sách vở, sách báo
+吐|tǔ|Động từ|THỔ|Nhổ ra, nhả ra
+吐|tù|Động từ|THỔ|Nôn, ói
+兔子|tùzi|Danh từ|THỔ TỬ|Con thỏ
+团|tuán|Danh từ / Lượng từ|ĐOÀN|Đoàn, nhóm; cục, nắm
+团队|tuánduì|Danh từ|ĐOÀN ĐỘI|Đội nhóm, ê-kíp
+推动|tuīdòng|Động từ|THÔI ĐỘNG|Thúc đẩy
+退|tuì|Động từ|THOÁI|Lùi; trả lại (hàng)
+挖|wā|Động từ|OẠT|Đào
+娃娃|wáwa|Danh từ|OA OA|Búp bê; em bé
+外表|wàibiǎo|Danh từ|NGOẠI BIỂU|Vẻ bề ngoài
+完成|wánchéng|Động từ|HOÀN THÀNH|Hoàn thành
+完美|wánměi|Tính từ|HOÀN MỸ|Hoàn hảo
+完整|wánzhěng|Tính từ|HOÀN CHỈNH|Hoàn chỉnh, nguyên vẹn
+王|wáng|Danh từ|VƯƠNG|Họ Vương; vua
+往往|wǎngwǎng|Phó từ|VÃNG VÃNG|Thường thường, thường hay
+危机|wéijī|Danh từ|NGUY CƠ|Khủng hoảng, nguy cơ
+微笑|wéixiào|Động từ / Danh từ|VI TIỂU|Mỉm cười; nụ cười
+喂|wèi|Động từ|ỦY|Cho ăn, bón (thức ăn)
+为|wèi|Giới từ|VỊ|Vì, cho (ai)
+位置|wèizhì|Danh từ|VỊ TRÍ|Vị trí, chỗ
+温|wēn|Tính từ / Động từ|ÔN|Ấm; hâm nóng
+文件|wénjiàn|Danh từ|VĂN KIỆN|Văn bản, tài liệu; tệp (máy tính)
+文学|wénxué|Danh từ|VĂN HỌC|Văn học
+稳定|wěndìng|Tính từ / Động từ|ỔN ĐỊNH|Ổn định
+问号|wènhào|Danh từ|VẤN HIỆU|Dấu chấm hỏi
+握|wò|Động từ|ÁC|Nắm, cầm chặt
+握手|wòshǒu|Động từ|ÁC THỦ|Bắt tay
+误点|wùdiǎn|Động từ|NGỘ ĐIỂM|Trễ giờ, chậm chuyến (tàu xe, máy bay)
+吸|xī|Động từ|HẤP|Hút, hít
+吸收|xīshōu|Động từ|HẤP THU|Hấp thụ, tiếp thu
+吸烟|xīyān|Động từ|HẤP YÊN|Hút thuốc
+西元|xīyuán|Danh từ|TÂY NGUYÊN|Công nguyên (cách tính năm dương lịch)
+西装|xīzhuāng|Danh từ|TÂY TRANG|Com-lê, bộ vest
+喜酒|xǐjiǔ|Danh từ|HỈ TỬU|Tiệc cưới, rượu mừng
+喜事|xǐshì|Danh từ|HỈ SỰ|Việc vui, việc hỷ
+喜帖|xǐtiě|Danh từ|HỈ THIẾP|Thiệp cưới
+下棋|xiàqí|Động từ|HẠ KỲ|Đánh cờ, chơi cờ
+吓一跳|xiàyítiào|Động từ|HÁCH NHẤT KHIÊU|Giật mình, hết hồn
+现场|xiànchǎng|Danh từ|HIỆN TRƯỜNG|Hiện trường, tại chỗ
+现实|xiànshí|Danh từ / Tính từ|HIỆN THỰC|Hiện thực, thực tế; thực tế
+现象|xiànxiàng|Danh từ|HIỆN TƯỢNG|Hiện tượng
+限制|xiànzhì|Động từ / Danh từ|HẠN CHẾ|Hạn chế, giới hạn; sự hạn chế
+相处|xiāngchǔ|Động từ|TƯƠNG XỬ|Chung sống, cư xử với nhau
+乡村|xiāngcūn|Danh từ|HƯƠNG THÔN|Nông thôn, làng quê
+相关|xiāngguān|Động từ / Tính từ|TƯƠNG QUAN|Liên quan
+详细|xiángxì|Tính từ|TƯỜNG TẾ|Tỉ mỉ, chi tiết
+响|xiǎng|Động từ / Tính từ|HƯỞNG|Kêu, reo, vang lên; to, vang
+想象力|xiǎngxiànglì|Danh từ|TƯỞNG TƯỢNG LỰC|Trí tưởng tượng
+消失|xiāoshī|Động từ|TIÊU THẤT|Biến mất
+晓得|xiǎode|Động từ|HIỂU ĐẮC|Biết (khẩu ngữ)
+小贩|xiǎofàn|Danh từ|TIỂU PHÁN|Người bán hàng rong
+小气|xiǎoqì|Tính từ|TIỂU KHÍ|Keo kiệt, bủn xỉn
+小提琴|xiǎotíqín|Danh từ|TIỂU ĐỀ CẦM|Đàn violon, vĩ cầm
+效果|xiàoguǒ|Danh từ|HIỆU QUẢ|Hiệu quả
+笑话|xiàohuà|Danh từ / Động từ|TIẾU THOẠI|Truyện cười; cười nhạo
+效率|xiàolǜ|Danh từ|HIỆU SUẤT|Hiệu suất, năng suất
+笑容|xiàoróng|Danh từ|TIẾU DUNG|Nụ cười
+协助|xiézhù|Động từ|HIỆP TRỢ|Hỗ trợ, giúp đỡ
+血型|xiěxíng|Danh từ|HUYẾT HÌNH|Nhóm máu
+写作|xiězuò|Động từ / Danh từ|TẢ TÁC|Viết văn, sáng tác; kỹ năng viết
+欣赏|xīnshǎng|Động từ|HÂN THƯỞNG|Thưởng thức; đánh giá cao
+信件|xìnjiàn|Danh từ|TÍN KIỆN|Thư từ
+信任|xìnrèn|Động từ / Danh từ|TÍN NHIỆM|Tin tưởng; sự tin tưởng
+形容|xíngróng|Động từ|HÌNH DUNG|Miêu tả, hình dung
+形容词|xíngróngcí|Danh từ|HÌNH DUNG TỪ|Tính từ (từ loại)
+形状|xíngzhuàng|Danh từ|HÌNH TRẠNG|Hình dạng
+性别|xìngbié|Danh từ|TÍNH BIỆT|Giới tính
+幸福|xìngfú|Tính từ / Danh từ|HẠNH PHÚC|Hạnh phúc; hạnh phúc
+性格|xìnggé|Danh từ|TÍNH CÁCH|Tính cách
+幸好|xìnghǎo|Phó từ|HẠNH HẢO|May mà, may là
+幸亏|xìngkuī|Phó từ|HẠNH KHUY|May nhờ, may mà (nhờ có)
+兄|xiōng|Danh từ|HUYNH|Anh trai; anh (cách gọi bạn bè nam, trang trọng)
+熊|xióng|Danh từ|HÙNG|Con gấu
+宣布|xuānbù|Động từ|TUYÊN BỐ|Tuyên bố, công bố
+学会|xuéhuì|Động từ|HỌC HỘI|Học được, biết (làm gì)
+学位|xuéwèi|Danh từ|HỌC VỊ|Học vị, bằng cấp
+学问|xuéwèn|Danh từ|HỌC VẤN|Học vấn, kiến thức
+学院|xuéyuàn|Danh từ|HỌC VIỆN|Học viện, trường (thuộc đại học)
+学者|xuézhě|Danh từ|HỌC GIÁ|Học giả
+迅速|xùnsù|Tính từ|TẤN TỐC|Nhanh chóng, mau lẹ
+压|yā|Động từ|ÁP|Đè, ép, ấn
+鸭子|yāzi|Danh từ|ÁP TỬ|Con vịt
+牙医|yáyī|Danh từ|NHA Y|Nha sĩ
+烟|yān|Danh từ|YÊN|Khói
+演出|yǎnchū|Động từ / Danh từ|DIỄN XUẤT|Biểu diễn, trình diễn; buổi diễn
+眼光|yǎnguāng|Danh từ|NHÃN QUANG|Con mắt (nhìn nhận), gu
+眼前|yǎnqián|Danh từ|NHÃN TIỀN|Trước mắt
+阳光|yángguāng|Danh từ|DƯƠNG QUANG|Ánh nắng
+羊肉|yángròu|Danh từ|DƯƠNG NHỤC|Thịt cừu, thịt dê
+阳台|yángtái|Danh từ|DƯƠNG ĐÀI|Ban công
+腰|yāo|Danh từ|YÊU|Eo, thắt lưng (bộ phận cơ thể)
+摇|yáo|Động từ|DAO|Lắc, vẫy
+要不是|yàobúshì|Liên từ|YẾU BẤT THỊ|Nếu không phải (vì), nếu không nhờ
+业务|yèwù|Danh từ|NGHIỆP VỤ|Nghiệp vụ, công việc kinh doanh; nhân viên kinh doanh
+医|yī|Động từ|Y|Chữa (bệnh)
+医学|yīxué|Danh từ|Y HỌC|Y học
+一带|yídài|Danh từ|NHẤT ĐỚI|Vùng, khu vực (quanh đó)
+移动|yídòng|Động từ|DI ĐỘNG|Di chuyển, dịch chuyển
+姨妈|yímā|Danh từ|DI MA|Dì (chị hoặc em gái của mẹ)
+一向|yíxiàng|Phó từ|NHẤT HƯỚNG|Xưa nay, từ trước đến nay
+一再|yízài|Phó từ|NHẤT TÁI|Hết lần này đến lần khác, nhiều lần
+一阵子|yízhènzi|Danh từ|NHẤT TRẬN TỬ|Một thời gian, một dạo
+以来|yǐlái|Trợ từ|DĨ LAI|Từ ... đến nay
+一般来说|yìbānláishuō|Thành ngữ|NHẤT BAN LAI THUYẾT|Nói chung, thông thường mà nói
+一方面|yìfāngmiàn|Liên từ|NHẤT PHƯƠNG DIỆN|Một mặt (... mặt khác)
+一旁|yìpáng|Danh từ|NHẤT BÀNG|Một bên, bên cạnh
+一生|yìshēng|Danh từ|NHẤT SINH|Một đời, cả đời
+一时|yìshí|Danh từ / Phó từ|NHẤT THỜI|Nhất thời, trong chốc lát
+一天到晚|yìtiāndàowǎn|Thành ngữ|NHẤT THIÊN ĐÁO VÃN|Suốt ngày, từ sáng đến tối
+因此|yīncǐ|Liên từ|NHÂN THỬ|Vì vậy, do đó
+因素|yīnsù|Danh từ|NHÂN TỐ|Yếu tố, nhân tố
+音乐家|yīnyuèjiā|Danh từ|ÂM NHẠC GIA|Nhạc sĩ, nhà âm nhạc
+银|yín|Danh từ|NGÂN|Bạc (kim loại)
+引起|yǐnqǐ|Động từ|DẪN KHỞI|Gây ra, dẫn tới
+印象|yìnxiàng|Danh từ|ẤN TƯỢNG|Ấn tượng
+应当|yīngdāng|Động từ năng nguyện|ỨNG ĐƯƠNG|Nên, cần phải
+婴儿|yīng'ér|Danh từ|ANH NHI|Trẻ sơ sinh, em bé
+影像|yǐngxiàng|Danh từ|ẢNH TƯỢNG|Hình ảnh (ảnh, video)
+影子|yǐngzi|Danh từ|ẢNH TỬ|Cái bóng
+勇气|yǒngqì|Danh từ|DŨNG KHÍ|Dũng khí, can đảm
+用餐|yòngcān|Động từ|DỤNG XAN|Dùng bữa, ăn (lịch sự)
+用具|yòngjù|Danh từ|DỤNG CỤ|Đồ dùng, dụng cụ
+优点|yōudiǎn|Danh từ|ƯU ĐIỂM|Ưu điểm
+由|yóu|Giới từ|DO|Do, bởi (ai làm); từ
+油腻|yóunì|Tính từ|DU NỊ|Nhiều dầu mỡ, ngấy
+由于|yóuyú|Liên từ / Giới từ|DO Ư|Do, bởi vì
+幼儿园|yòu'éryuán|Danh từ|ẤU NHI VIÊN|Trường mầm non, nhà trẻ
+幼稚园|yòuzhìyuán|Danh từ|ẤU TRĨ VIÊN|Trường mẫu giáo
+愉快|yúkuài|Tính từ|DU KHOÁI|Vui vẻ
+于是|yúshì|Liên từ|Ư THỊ|Thế là, vì vậy
+与|yǔ|Liên từ / Giới từ|DỮ|Và, với (văn viết)
+预报|yùbào|Động từ / Danh từ|DỰ BÁO|Dự báo; bản dự báo
+预期|yùqī|Động từ / Danh từ|DỰ KỲ|Dự tính, dự kiến; sự kỳ vọng
+原本|yuánběn|Phó từ|NGUYÊN BẢN|Vốn dĩ, ban đầu
+元旦|yuándàn|Danh từ|NGUYÊN ĐÁN|Tết Dương lịch, ngày 1 tháng 1
+原谅|yuánliàng|Động từ|NGUYÊN LƯỢNG|Tha thứ
+原味|yuánwèi|Danh từ|NGUYÊN VỊ|Vị nguyên bản, vị truyền thống
+元宵|yuánxiāo|Danh từ|NGUYÊN TIÊU|Rằm tháng Giêng (Tết Nguyên tiêu); bánh trôi Nguyên tiêu
+圆形|yuánxíng|Danh từ|VIÊN HÌNH|Hình tròn
+原则|yuánzé|Danh từ|NGUYÊN TẮC|Nguyên tắc
+月光|yuèguāng|Danh từ|NGUYỆT QUANG|Ánh trăng
+乐团|yuètuán|Danh từ|NHẠC ĐOÀN|Ban nhạc, dàn nhạc
+在乎|zàihū|Động từ|TẠI HỒ|Để ý, bận tâm
+再三|zàisān|Phó từ|TÁI TAM|Nhiều lần, hết lần này đến lần khác
+糟|zāo|Tính từ|TAO|Tệ, hỏng, gay go
+早晨|zǎochén|Danh từ|TẢO THẦN|Buổi sáng sớm
+造成|zàochéng|Động từ|TẠO THÀNH|Gây ra, tạo nên
+暂时|zhànshí|Phó từ|TẠM THỜI|Tạm thời
+章|zhāng|Lượng từ / Danh từ|CHƯƠNG|Chương (sách); con dấu
+张开|zhāngkāi|Động từ|TRƯƠNG KHAI|Mở ra, há ra, dang ra
+账单|zhàngdān|Danh từ|TRƯỚNG ĐƠN|Hóa đơn (tiền điện, nước, điện thoại)
+丈夫|zhàngfu|Danh từ|TRƯỢNG PHU|Chồng
+账号|zhànghào|Danh từ|TRƯỚNG HIỆU|Tài khoản
+招手|zhāoshǒu|Động từ|CHIÊU THỦ|Vẫy tay (gọi)
+折扣|zhékòu|Danh từ|CHIẾT KHẤU|Giảm giá, chiết khấu
+哲学|zhéxué|Danh từ|TRIẾT HỌC|Triết học
+真实|zhēnshí|Tính từ|CHÂN THỰC|Chân thực, có thật
+争|zhēng|Động từ|TRANH|Tranh, giành; tranh cãi
+整体|zhěngtǐ|Danh từ|CHỈNH THỂ|Tổng thể, toàn thể
+政策|zhèngcè|Danh từ|CHÍNH SÁCH|Chính sách
+证据|zhèngjù|Danh từ|CHỨNG CỨ|Chứng cứ, bằng chứng
+直到|zhídào|Giới từ / Động từ|TRỰC ĐÁO|Mãi đến, cho đến
+止|zhǐ|Động từ|CHỈ|Dừng, ngừng; đến (hết thời hạn)
+指导|zhǐdǎo|Động từ|CHỈ ĐẠO|Hướng dẫn, chỉ đạo
+至多|zhìduō|Phó từ|CHÍ ĐA|Nhiều nhất, tối đa
+制造|zhìzào|Động từ|CHẾ TẠO|Chế tạo, sản xuất; gây ra
+中年|zhōngnián|Danh từ|TRUNG NIÊN|Trung niên
+中|zhòng|Động từ|TRÚNG|Trúng, đúng
+重大|zhòngdà|Tính từ|TRỌNG ĐẠI|To lớn, trọng đại
+周年|zhōunián|Danh từ|CHU NIÊN|Năm tròn, ngày kỷ niệm (tròn năm)
+周围|zhōuwéi|Danh từ|CHU VI|Xung quanh
+主动|zhǔdòng|Tính từ / Phó từ|CHỦ ĐỘNG|Chủ động
+主管|zhǔguǎn|Danh từ|CHỦ QUẢN|Cấp trên, người quản lý
+主意|zhǔyi|Danh từ|CHỦ Ý|Ý, ý kiến, chủ ý
+住户|zhùhù|Danh từ|TRỤ HỘ|Hộ dân, cư dân (của tòa nhà)
+住院|zhùyuàn|Động từ|TRỤ VIỆN|Nằm viện
+专门|zhuānmén|Phó từ / Tính từ|CHUYÊN MÔN|Chuyên, chuyên môn; chuyên biệt
+追求|zhuīqiú|Động từ|TRUY CẦU|Theo đuổi
+准|zhǔn|Tính từ|CHUẨN|Chính xác, đúng
+资本|zīběn|Danh từ|TƯ BẢN|Vốn, tư bản
+紫|zǐ|Tính từ|TỬ|Tím, màu tím
+仔细|zǐxì|Tính từ|TỬ TẾ|Cẩn thận, kỹ lưỡng
+自从|zìcóng|Giới từ|TỰ TÒNG|Từ khi
+自来水|zìláishuǐ|Danh từ|TỰ LAI THỦY|Nước máy
+字幕|zìmù|Danh từ|TỰ MẠC|Phụ đề
+自杀|zìshā|Động từ|TỰ SÁT|Tự sát
+自在|zìzài|Tính từ|TỰ TẠI|Thoải mái, tự tại
+自助|zìzhù|Tính từ / Động từ|TỰ TRỢ|Tự phục vụ
+总统府|Zǒngtǒngfǔ|Danh từ|TỔNG THỐNG PHỦ|Phủ Tổng thống
+组|zǔ|Lượng từ / Danh từ|TỔ|Nhóm, tổ
+组合|zǔhé|Danh từ / Động từ|TỔ HỢP|Sự kết hợp, tổ hợp; kết hợp
+最初|zuìchū|Danh từ|TỐI SƠ|Ban đầu, lúc đầu
+`.trim();
+
+        // Hàm tạo câu ví dụ tự nhiên theo từng từ loại cho mọi từ vựng
+        function generateSmartExample(word, pos, meaning) {
+            if (detailedExamplesMap[word]) {
+                return {
+                    ex: detailedExamplesMap[word][0],
+                    exp: detailedExamplesMap[word][1],
+                    exv: detailedExamplesMap[word][2]
+                };
+            }
+            const cleanMeaning = meaning.split(';')[0].split('(')[0].trim().toLowerCase();
+            if (pos.includes("Danh từ")) {
+                return {
+                    ex: `我们在课本里学到了“${word}”这个词。`,
+                    exp: `Wǒmen zài kèběn lǐ xuédàole “${word}” zhège cí.`,
+                    exv: `Chúng tôi đã học được từ "${word}" (${cleanMeaning}) trong sách giáo khoa.`
+                };
+            } else if (pos.includes("Động từ")) {
+                return {
+                    ex: `大家经常在日常生活中用到“${word}”。`,
+                    exp: `Dàjiā jīngcháng zài rìcháng shēnghuó zhōng yòngdào “${word}”.`,
+                    exv: `Mọi người thường xuyên dùng đến hành động "${word}" (${cleanMeaning}) trong đời sống hàng ngày.`
+                };
+            } else if (pos.includes("Tính từ")) {
+                return {
+                    ex: `这个情况看起来非常${word}。`,
+                    exp: `Zhège qíngkuàng kàn qǐlái fēicháng ${word}.`,
+                    exv: `Tình huống này trông vô cùng ${cleanMeaning}.`
+                };
+            } else if (pos.includes("Phó từ") || pos.includes("Liên từ") || pos.includes("Giới từ")) {
+                return {
+                    ex: `在正式考试中，“${word}”是一个很重要的语法词。`,
+                    exp: `Zài zhèngshì kǎoshì zhōng, “${word}” shì yí gè hěn zhòngyào de yǔfǎ cí.`,
+                    exv: `Trong kỳ thi chính thức, "${word}" (${cleanMeaning}) là một từ ngữ pháp rất quan trọng.`
+                };
+            } else {
+                return {
+                    ex: `请用“${word}”造一个完整的句子。`,
+                    exp: `Qǐng yòng “${word}” zào yí gè wánzhěng de jùzi.`,
+                    exv: `Hãy đặt một câu hoàn chỉnh với từ "${word}" (${cleanMeaning}).`
+                };
+            }
+        }
+
+        // Giải nén danh sách từ vựng thành mảng đối tượng chuẩn xác
+        const parsedLines = raw1429String.split('\n').filter(line => line.trim() !== '');
+        const fullVocabList = parsedLines.map((line, idx) => {
+            const [w, p, pos, hv, m] = line.split('|');
+            const exObj = generateSmartExample(w, pos, m);
+            return {
+                id: idx + 1,
+                day: Math.floor(idx / 150) + 1,
+                w: w.trim(),
+                p: p.trim(),
+                pos: pos.trim(),
+                hv: hv.trim(),
+                m: m.trim(),
+                ex: exObj.ex,
+                exp: exObj.exp,
+                exv: exObj.exv
+            };
+        });
+
+        const TOTAL_DAYS = Math.ceil(fullVocabList.length / 150);
+
+        // ==========================================
+        // 3. QUẢN LÝ TRẠNG THÁI & LƯU TRỮ LOCALSTORAGE
+        // ==========================================
+        let currentDay = 1;
+        let currentMode = 'list';
+        let filteredList = [];
+        let learnedIds = new Set(JSON.parse(localStorage.getItem('tocfl_b1_learned') || '[]'));
+        let speechRate = 1.0;
+        let selectedVoice = null;
+        let fcIndex = 0;
+        let isCardFlipped = false;
+        let quizScore = 0;
+        let currentQuizWord = null;
+        let autoPlayInterval = null;
+
+        // ==========================================
+        // 4. HỆ THỐNG GIỌNG ĐỌC PHỒN THỂ ĐÀI LOAN (zh-TW)
+        // ==========================================
+        function initVoices() {
+            const voiceSelect = document.getElementById('voiceSelect');
+            const loadVoices = () => {
+                const voices = window.speechSynthesis.getVoices();
+                // Ưu tiên tìm giọng Đài Loan (zh-TW)
+                const twVoices = voices.filter(v => v.lang.includes('zh-TW') || v.lang.includes('zh_TW') || v.name.includes('Taiwan'));
+                const zhVoices = voices.filter(v => v.lang.includes('zh'));
+                
+                const displayVoices = twVoices.length > 0 ? twVoices : zhVoices;
+                voiceSelect.innerHTML = '';
+
+                if (displayVoices.length === 0) {
+                    const opt = document.createElement('option');
+                    opt.value = 'default';
+                    opt.textContent = 'Giọng mặc định (zh-TW)';
+                    opt.className = 'text-slate-800';
+                    voiceSelect.appendChild(opt);
+                } else {
+                    displayVoices.forEach((v, idx) => {
+                        const opt = document.createElement('option');
+                        opt.value = v.name;
+                        opt.textContent = `${v.name.replace('Microsoft ', '').replace('Google ', '')} (${v.lang})`;
+                        opt.className = 'text-slate-800';
+                        if (idx === 0) selectedVoice = v;
+                        voiceSelect.appendChild(opt);
+                    });
+                }
+            };
+
+            loadVoices();
+            if (speechSynthesis.onvoiceschanged !== undefined) {
+                speechSynthesis.onvoiceschanged = loadVoices;
+            }
+
+            voiceSelect.addEventListener('change', (e) => {
+                const voices = window.speechSynthesis.getVoices();
+                selectedVoice = voices.find(v => v.name === e.target.value) || null;
+            });
+        }
+
+        function speakText(text) {
+            if (!('speechSynthesis' in window)) {
+                showToast('Trình duyệt không hỗ trợ đọc âm thanh.');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'zh-TW'; // Bắt buộc giọng Đài Loan
+            utterance.rate = speechRate;
+            if (selectedVoice) {
+                utterance.voice = selectedVoice;
+            }
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function toggleSpeed() {
+            const speeds = [1.0, 0.8, 0.6, 1.2];
+            const nextIdx = (speeds.indexOf(speechRate) + 1) % speeds.length;
+            speechRate = speeds[nextIdx];
+            document.getElementById('speedBtn').textContent = speechRate.toFixed(1) + 'x';
+            showToast(`Tốc độ đọc: ${speechRate.toFixed(1)}x`);
+        }
+
+        // ==========================================
+        // 5. GIAO DIỆN CHỌN NGÀY & TIẾN ĐỘ
+        // ==========================================
+        function renderDaySelector() {
+            const container = document.getElementById('daySelector');
+            container.innerHTML = '';
+
+            for (let d = 1; d <= TOTAL_DAYS; d++) {
+                const dayWords = fullVocabList.filter(item => item.day === d);
+                const learnedCount = dayWords.filter(item => learnedIds.has(item.id)).length;
+                const isActive = d === currentDay;
+                const isCompleted = dayWords.length > 0 && learnedCount === dayWords.length;
+
+                const btn = document.createElement('button');
+                btn.onclick = () => selectDay(d);
+                btn.className = `p-2.5 rounded-xl border text-left transition flex flex-col justify-between ${
+                    isActive 
+                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-md ring-2 ring-indigo-200' 
+                    : isCompleted 
+                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100' 
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                }`;
+
+                btn.innerHTML = `
+                    <div class="flex items-center justify-between w-full">
+                        <span class="font-bold text-xs sm:text-sm">Ngày ${d}</span>
+                        ${isCompleted ? '<i class="fa-solid fa-circle-check text-emerald-500 text-xs"></i>' : ''}
+                    </div>
+                    <div class="text-[11px] mt-1 ${isActive ? 'text-indigo-100' : 'text-slate-500'}">
+                        ${learnedCount}/${dayWords.length} từ
+                    </div>
+                `;
+                container.appendChild(btn);
+            }
+            updateDayProgress();
+        }
+
+        function updateDayProgress() {
+            const dayWords = fullVocabList.filter(item => item.day === currentDay);
+            const learnedCount = dayWords.filter(item => learnedIds.has(item.id)).length;
+            const total = dayWords.length;
+            const percent = Math.round((learnedCount / total) * 100) || 0;
+
+            document.getElementById('dayProgressText').textContent = `${learnedCount} / ${total} từ`;
+            document.getElementById('progressPercent').textContent = `${percent}%`;
+            
+            const circle = document.getElementById('progressRing');
+            const circumference = 125.6;
+            const offset = circumference - (percent / 100) * circumference;
+            circle.style.strokeDashoffset = offset;
+        }
+
+        function selectDay(day) {
+            currentDay = day;
+            stopAutoPlay();
+            renderDaySelector();
+            filterVocab();
+            if (currentMode === 'flashcard') {
+                fcIndex = 0;
+                renderFlashcard();
+            } else if (currentMode === 'quiz') {
+                generateQuizQuestion();
+            }
+        }
+
+        // ==========================================
+        // 6. LỌC & HIỂN THỊ DANH SÁCH TỪ VỰNG
+        // ==========================================
+        function getPosBadgeColor(pos) {
+            if (pos.includes('Danh từ')) return 'bg-blue-50 text-blue-700 border-blue-200';
+            if (pos.includes('Động từ')) return 'bg-rose-50 text-rose-700 border-rose-200';
+            if (pos.includes('Tính từ')) return 'bg-amber-50 text-amber-700 border-amber-200';
+            if (pos.includes('Phó từ')) return 'bg-purple-50 text-purple-700 border-purple-200';
+            if (pos.includes('Liên từ') || pos.includes('Giới từ')) return 'bg-teal-50 text-teal-700 border-teal-200';
+            return 'bg-slate-100 text-slate-700 border-slate-200';
+        }
+
+        function filterVocab() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const posVal = document.getElementById('posFilter').value;
+            const statusVal = document.getElementById('statusFilter').value;
+
+            const dayWords = fullVocabList.filter(item => item.day === currentDay);
+
+            filteredList = dayWords.filter(item => {
+                const matchSearch = !query || 
+                    item.w.toLowerCase().includes(query) || 
+                    item.p.toLowerCase().includes(query) || 
+                    item.m.toLowerCase().includes(query) ||
+                    item.hv.toLowerCase().includes(query);
+                
+                const matchPos = posVal === 'ALL' || item.pos.includes(posVal);
+                
+                const isLearned = learnedIds.has(item.id);
+                const matchStatus = statusVal === 'ALL' || 
+                    (statusVal === 'LEARNED' && isLearned) || 
+                    (statusVal === 'UNLEARNED' && !isLearned);
+
+                return matchSearch && matchPos && matchStatus;
+            });
+
+            document.getElementById('showingCount').textContent = `Hiển thị ${filteredList.length} / ${dayWords.length} từ (Ngày ${currentDay})`;
+            renderVocabGrid();
+            
+            if (currentMode === 'flashcard') {
+                fcIndex = 0;
+                renderFlashcard();
+            }
+        }
+
+        function renderVocabGrid() {
+            const grid = document.getElementById('vocabGrid');
+            grid.innerHTML = '';
+
+            if (filteredList.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12 bg-white rounded-2xl border border-slate-200">
+                        <i class="fa-regular fa-face-smile text-4xl text-slate-300 mb-3"></i>
+                        <p class="text-slate-500 font-medium">Không tìm thấy từ vựng phù hợp với bộ lọc.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filteredList.forEach((item, index) => {
+                const isLearned = learnedIds.has(item.id);
+                const posColor = getPosBadgeColor(item.pos);
+
+                const card = document.createElement('div');
+                card.className = `bg-white rounded-2xl p-4 border transition-all duration-200 flex flex-col justify-between ${
+                    isLearned ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200 hover:border-indigo-300 hover:shadow-md'
+                }`;
+
+                card.innerHTML = `
+                    <div>
+                        <!-- Header thẻ: Số thứ tự, Từ loại, Nút đánh dấu thuộc -->
+                        <div class="flex items-center justify-between gap-2 mb-2.5">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-xs font-bold text-slate-400">#${item.id}</span>
+                                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold border ${posColor}">
+                                    ${item.pos}
+                                </span>
+                            </div>
+                            <button onclick="toggleLearned(${item.id})" class="w-7 h-7 rounded-full flex items-center justify-center transition ${
+                                isLearned 
+                                ? 'bg-emerald-500 text-white shadow-sm' 
+                                : 'bg-slate-100 text-slate-400 hover:bg-slate-200'
+                            }" title="${isLearned ? 'Đã thuộc' : 'Đánh dấu đã thuộc'}">
+                                <i class="fa-solid fa-check text-xs"></i>
+                            </button>
+                        </div>
+
+                        <!-- Từ vựng chính & Loa -->
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <div>
+                                <div class="flex items-baseline gap-2.5">
+                                    <h3 class="chinese-font text-3xl font-bold text-slate-800">${item.w}</h3>
+                                    <span class="text-sm font-semibold text-indigo-600">${item.p}</span>
+                                </div>
+                                <div class="text-[11px] font-bold text-amber-600 tracking-wide mt-0.5">${item.hv}</div>
+                            </div>
+                            <button onclick="speakText('${item.w}')" class="w-10 h-10 rounded-xl bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white flex items-center justify-center transition shrink-0" title="Nghe phát âm từ">
+                                <i class="fa-solid fa-volume-high"></i>
+                            </button>
+                        </div>
+
+                        <!-- Nghĩa tiếng Việt -->
+                        <p class="text-sm font-semibold text-slate-700 mt-2 pb-3 border-b border-slate-100">
+                            ${item.m}
+                        </p>
+                    </div>
+
+                    <!-- Câu ví dụ -->
+                    <div class="mt-3 bg-slate-50 rounded-xl p-2.5 text-xs">
+                        <div class="flex items-start justify-between gap-2">
+                            <p class="chinese-font text-sm font-medium text-slate-800 leading-snug">${item.ex}</p>
+                            <button onclick="speakText('${item.ex}')" class="text-indigo-500 hover:text-indigo-700 p-1 shrink-0" title="Nghe câu ví dụ">
+                                <i class="fa-solid fa-volume-low text-sm"></i>
+                            </button>
+                        </div>
+                        <p class="text-slate-500 mt-1">${item.exp}</p>
+                        <p class="text-slate-600 font-medium mt-0.5">${item.exv}</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function toggleLearned(id) {
+            if (learnedIds.has(id)) {
+                learnedIds.delete(id);
+            } else {
+                learnedIds.add(id);
+            }
+            localStorage.setItem('tocfl_b1_learned', JSON.stringify([...learnedIds]));
+            renderDaySelector();
+            renderVocabGrid();
+            if (currentMode === 'flashcard') updateFlashcardMarkBtn();
+        }
+
+        // Nghe tự động toàn bộ danh sách
+        function playAllDay() {
+            if (autoPlayInterval) {
+                stopAutoPlay();
+                return;
+            }
+            if (filteredList.length === 0) return;
+
+            let idx = 0;
+            showToast('Đang phát tự động danh sách từ vựng...');
+            speakText(filteredList[idx].w);
+
+            autoPlayInterval = setInterval(() => {
+                idx++;
+                if (idx >= filteredList.length) {
+                    stopAutoPlay();
+                    showToast('Đã phát xong danh sách!');
+                    return;
+                }
+                speakText(filteredList[idx].w);
+            }, 2200);
+        }
+
+        function stopAutoPlay() {
+            if (autoPlayInterval) {
+                clearInterval(autoPlayInterval);
+                autoPlayInterval = null;
+            }
+        }
+
+        // ==========================================
+        // 7. CHẾ ĐỘ FLASHCARD
+        // ==========================================
+        function renderFlashcard() {
+            if (filteredList.length === 0) return;
+            if (fcIndex >= filteredList.length) fcIndex = 0;
+
+            const item = filteredList[fcIndex];
+            isCardFlipped = false;
+            document.getElementById('flashcardInner').classList.remove('rotate-y-180');
+
+            document.getElementById('fcCurrentIndex').textContent = fcIndex + 1;
+            document.getElementById('fcTotal').textContent = filteredList.length;
+
+            // Mặt trước
+            document.getElementById('fcPosBadgeFront').textContent = item.pos;
+            document.getElementById('fcWord').textContent = item.w;
+            document.getElementById('fcPinyin').textContent = item.p;
+
+            // Mặt sau
+            document.getElementById('fcWordBack').textContent = item.w;
+            document.getElementById('fcPinyinBack').textContent = item.p;
+            document.getElementById('fcHanViet').textContent = item.hv;
+            document.getElementById('fcPosBadgeBack').textContent = item.pos;
+            document.getElementById('fcMeaning').textContent = item.m;
+            document.getElementById('fcExZh').textContent = item.ex;
+            document.getElementById('fcExPy').textContent = item.exp;
+            document.getElementById('fcExVi').textContent = item.exv;
+
+            updateFlashcardMarkBtn();
+            speakText(item.w);
+        }
+
+        function flipCard() {
+            isCardFlipped = !isCardFlipped;
+            const inner = document.getElementById('flashcardInner');
+            if (isCardFlipped) {
+                inner.classList.add('rotate-y-180');
+            } else {
+                inner.classList.remove('rotate-y-180');
+            }
+        }
+
+        function nextCard() {
+            if (filteredList.length === 0) return;
+            fcIndex = (fcIndex + 1) % filteredList.length;
+            renderFlashcard();
+        }
+
+        function prevCard() {
+            if (filteredList.length === 0) return;
+            fcIndex = (fcIndex - 1 + filteredList.length) % filteredList.length;
+            renderFlashcard();
+        }
+
+        function shuffleFlashcards() {
+            for (let i = filteredList.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [filteredList[i], filteredList[j]] = [filteredList[j], filteredList[i]];
+            }
+            fcIndex = 0;
+            renderFlashcard();
+            showToast('Đã xáo trộn ngẫu nhiên các thẻ!');
+        }
+
+        function speakCurrentCard() {
+            if (filteredList[fcIndex]) speakText(filteredList[fcIndex].w);
+        }
+
+        function speakCurrentExample() {
+            if (filteredList[fcIndex]) speakText(filteredList[fcIndex].ex);
+        }
+
+        function toggleLearnedCurrentCard() {
+            if (!filteredList[fcIndex]) return;
+            toggleLearned(filteredList[fcIndex].id);
+        }
+
+        function updateFlashcardMarkBtn() {
+            const btn = document.getElementById('fcMarkBtn');
+            const isLearned = learnedIds.has(filteredList[fcIndex]?.id);
+            if (isLearned) {
+                btn.className = 'flex-1 py-3 px-4 bg-slate-200 text-slate-700 font-semibold rounded-2xl transition flex items-center justify-center gap-2';
+                btn.innerHTML = '<i class="fa-solid fa-rotate-left"></i> Bỏ thuộc';
+            } else {
+                btn.className = 'flex-1 py-3 px-4 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-2xl shadow-sm transition flex items-center justify-center gap-2';
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> Đã thuộc';
+            }
+        }
+
+        // ==========================================
+        // 8. CHẾ ĐỘ LUYỆN TẬP TRẮC NGHIỆM
+        // ==========================================
+        function generateQuizQuestion() {
+            const dayWords = fullVocabList.filter(item => item.day === currentDay);
+            if (dayWords.length < 4) return;
+
+            const randomIdx = Math.floor(Math.random() * dayWords.length);
+            currentQuizWord = dayWords[randomIdx];
+
+            document.getElementById('quizWord').textContent = currentQuizWord.w;
+            document.getElementById('quizPinyin').textContent = currentQuizWord.p;
+            document.getElementById('quizFeedback').classList.add('hidden');
+            document.getElementById('quizNextBtn').classList.add('hidden');
+
+            // Chọn 3 đáp án nhiễu
+            const options = [currentQuizWord];
+            while (options.length < 4) {
+                const rand = dayWords[Math.floor(Math.random() * dayWords.length)];
+                if (!options.some(o => o.w === rand.w)) {
+                    options.push(rand);
+                }
+            }
+            // Trộn đáp án
+            options.sort(() => Math.random() - 0.5);
+
+            const optionsContainer = document.getElementById('quizOptions');
+            optionsContainer.innerHTML = '';
+
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-opt-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 transition flex items-center justify-between gap-3';
+                btn.innerHTML = `
+                    <span class="font-semibold text-slate-800 text-sm sm:text-base">${opt.m}</span>
+                    <span class="text-xs font-bold px-2 py-1 rounded bg-slate-100 text-slate-600 shrink-0">${opt.pos}</span>
+                `;
+                btn.onclick = () => checkQuizAnswer(btn, opt);
+                optionsContainer.appendChild(btn);
+            });
+
+            speakText(currentQuizWord.w);
+        }
+
+        function checkQuizAnswer(selectedBtn, chosenOpt) {
+            const allBtns = document.querySelectorAll('.quiz-opt-btn');
+            allBtns.forEach(b => b.disabled = true);
+
+            const feedback = document.getElementById('quizFeedback');
+            feedback.classList.remove('hidden');
+
+            if (chosenOpt.w === currentQuizWord.w) {
+                quizScore += 10;
+                document.getElementById('quizScore').textContent = quizScore;
+                selectedBtn.classList.replace('border-slate-200', 'border-emerald-500');
+                selectedBtn.classList.add('bg-emerald-50');
+                feedback.className = 'mt-5 p-4 rounded-2xl text-sm bg-emerald-50 text-emerald-800 border border-emerald-200';
+                feedback.innerHTML = `<strong>Chính xác!</strong> Từ loại: <b>${currentQuizWord.pos}</b>.<br>Ví dụ: <span class="chinese-font">${currentQuizWord.ex}</span> (${currentQuizWord.exv})`;
+            } else {
+                selectedBtn.classList.replace('border-slate-200', 'border-rose-500');
+                selectedBtn.classList.add('bg-rose-50');
+                feedback.className = 'mt-5 p-4 rounded-2xl text-sm bg-rose-50 text-rose-800 border border-rose-200';
+                feedback.innerHTML = `<strong>Chưa đúng!</strong> Đáp án đúng là: <b>${currentQuizWord.m}</b> (${currentQuizWord.pos}).<br>Ví dụ: <span class="chinese-font">${currentQuizWord.ex}</span>`;
+            }
+
+            document.getElementById('quizNextBtn').classList.remove('hidden');
+        }
+
+        function speakQuizWord() {
+            if (currentQuizWord) speakText(currentQuizWord.w);
+        }
+
+        // ==========================================
+        // 9. CHUYỂN CHẾ ĐỘ & TIỆN ÍCH
+        // ==========================================
+        function switchMode(mode) {
+            currentMode = mode;
+            stopAutoPlay();
+
+            document.querySelectorAll('.mode-tab').forEach(tab => {
+                tab.classList.remove('bg-white', 'text-indigo-600', 'shadow-sm');
+                tab.classList.add('text-slate-600');
+            });
+            const activeTab = document.getElementById(`tab-${mode}`);
+            activeTab.classList.add('bg-white', 'text-indigo-600', 'shadow-sm');
+            activeTab.classList.remove('text-slate-600');
+
+            document.getElementById('view-list').classList.add('hidden');
+            document.getElementById('view-flashcard').classList.add('hidden');
+            document.getElementById('view-flashcard').classList.remove('flex');
+            document.getElementById('view-quiz').classList.add('hidden');
+            document.getElementById('view-quiz').classList.remove('flex');
+
+            if (mode === 'list') {
+                document.getElementById('view-list').classList.remove('hidden');
+            } else if (mode === 'flashcard') {
+                const fcView = document.getElementById('view-flashcard');
+                fcView.classList.remove('hidden');
+                fcView.classList.add('flex');
+                renderFlashcard();
+            } else if (mode === 'quiz') {
+                const quizView = document.getElementById('view-quiz');
+                quizView.classList.remove('hidden');
+                quizView.classList.add('flex');
+                generateQuizQuestion();
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+
+        // Khởi chạy ứng dụng
+        window.onload = function() {
+            initVoices();
+            renderDaySelector();
+            filterVocab();
+        };
+    </script>
+</body>
+</html>
